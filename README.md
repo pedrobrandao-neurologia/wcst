@@ -1,413 +1,257 @@
-
-# WCST-64 - Wisconsin Card Sorting Test
+# WCST-64 (inspirado) — Teste de Classificação de Cartas
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-1.0.0-green.svg)](https://github.com)
-[![Responsive](https://img.shields.io/badge/responsive-yes-brightgreen.svg)](https://github.com)
+[![Version](https://img.shields.io/badge/version-2.0.0-green.svg)](#)
+[![Single file](https://img.shields.io/badge/arquivo-único-success.svg)](#)
+[![Offline](https://img.shields.io/badge/offline-ready-success.svg)](#)
 
-## 📋 Índice
+Instrumento web autoaplicável de *card sorting* **inspirado no WCST-64** (Wisconsin Card Sorting
+Test, versão curta de 64 cartas), com **paradigma e pontuação no padrão científico atual**
+(Heaton et al., 1993; Kongs et al., 2000), **gerador de baralho reprodutível com *seed*** e
+**pontuação automatizada auditável** (resposta-a-resposta, Berry & Miles, 2024), reportando
+**Perseverative Responses e Perseverative Errors separadamente** (Miles et al., 2021).
 
-- [Sobre o Projeto](#sobre-o-projeto)
-- [Características](#características)
-- [Fundamentos Científicos](#fundamentos-científicos)
-- [Instalação](#instalação)
-- [Uso](#uso)
-- [Parâmetros e Métricas](#parâmetros-e-métricas)
-- [Exportação de Dados](#exportação-de-dados)
-- [Interpretação dos Resultados](#interpretação-dos-resultados)
-- [Compatibilidade](#compatibilidade)
+Arquivo **único** (`index.html`, HTML5 + CSS + JS *vanilla*, sem dependências externas),
+**mobile-first**, **offline-ready**, dados processados **localmente** (privacidade).
+
+---
+
+## ⚕️ Aviso ético/legal (leia antes de usar)
+
+- **Inspirado no WCST**, para **pesquisa e educação**. **Não** reproduz o baralho proprietário da
+  **PAR** nem suas normas. Os escores produzidos são **brutos**; **conversões normativas (T-scores)
+  exigem o instrumento licenciado**.
+- **Não é instrumento diagnóstico.** A interpretação exige profissional treinado, sempre com história
+  clínica e demais testes.
+- **Discromatopsia:** como **cor é uma dimensão de classificação**, o teste **não é seguro para
+  daltônicos**. Recomenda-se **triagem de discromatopsia como critério de exclusão**.
+
+---
+
+## Índice
+
+- [Paradigma](#paradigma)
+- [Cartas-estímulo canônicas](#cartas-estímulo-canônicas)
+- [Gerador de baralho com *seed*](#gerador-de-baralho-com-seed)
+- [Método de pontuação (Heaton 1993 + sandwich rule)](#método-de-pontuação)
+- [Variáveis calculadas (definições)](#variáveis-calculadas)
+- [Modo pesquisa](#modo-pesquisa)
+- [Flags de qualidade de dados](#flags-de-qualidade-de-dados)
+- [Exportação de dados + codebook](#exportação-de-dados)
+- [Uso e administração](#uso-e-administração)
+- [Testes e validação](#testes-e-validação)
+- [Limitações](#limitações)
 - [Referências](#referências)
 - [Licença](#licença)
-- [Contato](#contato)
-
-## 🧠 Sobre o Projeto
-
-Implementação moderna e responsiva do **Wisconsin Card Sorting Test (WCST-64)**, um dos testes neuropsicológicos mais utilizados para avaliar funções executivas e flexibilidade cognitiva.
-
-Esta versão web foi desenvolvida seguindo as melhores práticas experimentais documentadas na literatura científica, sendo totalmente autoaplicável em dispositivos móveis, tablets e computadores.
-
-### Histórico
-
-O WCST foi originalmente desenvolvido por **Esta Berg** e **David Grant** em 1948 na University of Wisconsin, para medir raciocínio abstrato e flexibilidade no pensamento. Posteriormente, **Brenda Milner** (1963) demonstrou sua sensibilidade para detectar disfunções do córtex pré-frontal dorsolateral.
-
-## ✨ Características
-
-### Design e Usabilidade
-- ✅ **100% Responsivo** - Mobile-first design com adaptação automática
-- ✅ **Touch-Optimized** - Áreas de toque ≥44px conforme guidelines de acessibilidade
-- ✅ **Sem Instalação** - Execução direta no navegador (HTML5)
-- ✅ **Offline-Ready** - Funciona sem conexão após primeiro carregamento
-- ✅ **Multiplataforma** - iOS, Android, Windows, macOS, Linux
-
-### Funcionalidades Técnicas
-- 🎯 **Paradigma Experimental Validado** - Baseado em Heaton et al. (1993)
-- 📊 **Análise Automática** - Cálculo de erros perseverativos e não-perseverativos
-- 💾 **Múltiplos Formatos de Exportação** - PDF, CSV, JSON
-- ⏱️ **Registro Temporal** - Timestamp de cada tentativa
-- 🔒 **Privacidade** - Dados processados localmente no navegador
-
-### Características do Teste
-- **64 tentativas** (versão reduzida do WCST original de 128 cartas)
-- **3 dimensões de classificação**: Cor, Forma, Número
-- **4 cartas estímulo fixas**
-- **Mudança automática de regra** após 10 acertos consecutivos
-- **Feedback imediato** após cada resposta
-
-## 🔬 Fundamentos Científicos
-
-### O Que o WCST Avalia
-
-O teste mensura componentes das **funções executivas**, especificamente:
-
-1. **Raciocínio Abstrato** - Capacidade de formar conceitos
-2. **Set-Shifting** - Flexibilidade para mudar estratégias
-3. **Feedback Processing** - Uso eficiente de informação ambiental
-4. **Working Memory** - Manutenção de regras ativas
-5. **Inibição de Resposta** - Controle de perseveração
-
-### Sensibilidade Clínica
-
-O WCST tem sido usado para avaliar pacientes com:
-
-- Lesões do córtex pré-frontal
-- Esquizofrenia
-- Transtorno do Espectro Autista (TEA)
-- TDAH (Transtorno de Déficit de Atenção/Hiperatividade)
-- Doenças neurodegenerativas (Parkinson, Alzheimer)
-- AVC (Acidente Vascular Cerebral)
-- Traumatismo cranioencefálico
-
-### Paradigma Experimental Implementado
-
-#### Estrutura das Cartas
-
-**4 Cartas Estímulo (fixas):**
-1. 1 triângulo vermelho
-2. 2 estrelas verdes
-3. 3 cruzes azuis
-4. 4 círculos amarelos
-
-**Carta de Resposta (variável):**
-- Combinação aleatória de cor, forma e número
-- Pode corresponder a múltiplas dimensões (ambiguidade intencional)
-
-#### Regras de Classificação
-
-O participante deve descobrir qual dimensão está ativa:
-- **Cor**: vermelho, verde, azul, amarelo
-- **Forma**: círculo, estrela, triângulo, cruz
-- **Número**: 1, 2, 3, 4
-
-#### Critério de Mudança
-
-A regra muda automaticamente após **10 respostas corretas consecutivas**, sem aviso prévio ao participante.
-
-#### Classificação de Erros
-
-**Erro Perseverativo:**
-- Ocorre quando o participante continua aplicando a regra anterior
-- Indica dificuldade em inibir estratégias previamente reforçadas
-
-**Erro Não-Perseverativo:**
-- Qualquer outro tipo de erro
-- Pode indicar falha na formação de conceito ou erro aleatório
-
-## 🚀 Instalação
-
-### Opção 1: Uso Direto (Recomendado)
-
-1. Baixe o arquivo `wcst-64.html`
-2. Abra em qualquer navegador moderno
-3. Pronto para usar!
-
-### Opção 2: Servidor Local
-
-```bash
-# Com Python 3
-python -m http.server 8000
-
-# Com Node.js
-npx http-server
-
-# Acesse: http://localhost:8000
-```
-
-### Opção 3: Hospedagem Web
-
-Faça upload do arquivo HTML para qualquer serviço de hospedagem:
-- GitHub Pages
-- Netlify
-- Vercel
-- Firebase Hosting
-
-## 📖 Uso
-
-### Fluxo do Teste
-
-1. **Tela Inicial** - Apresentação e contextualização
-2. **Instruções** - Explicação detalhada das regras
-3. **Teste** - 64 tentativas com feedback imediato
-4. **Resultados** - Análise automática e interpretação
-
-### Instruções para o Participante
-
-```
-"Você verá 4 cartas de referência na parte superior e 1 carta 
-de resposta abaixo. Seu objetivo é descobrir a regra para 
-combinar a carta de resposta com uma das cartas de referência.
-
-Você pode combinar por COR, FORMA ou NÚMERO.
-
-Clique na carta que você acha que combina. Você receberá 
-feedback se está correto ou incorreto.
-
-A regra pode mudar sem aviso durante o teste. Use o feedback 
-para descobrir quando isso acontecer."
-```
-
-### Recomendações de Aplicação
-
-- **Ambiente**: Silencioso, sem distrações
-- **Tempo**: 10-15 minutos (sem limite rígido)
-- **Idade**: A partir de 6.5 anos
-- **Instruções**: Ler em voz alta ou permitir leitura autônoma
-- **Prática**: Não há tentativas de treino (aprendizagem faz parte do teste)
-
-## 📊 Parâmetros e Métricas
-
-### Métricas Principais
-
-| Métrica | Descrição | Interpretação |
-|---------|-----------|---------------|
-| **Total de Tentativas** | Número fixo de cartas apresentadas | 64 (padrão) |
-| **Erros Totais** | Soma de todos os erros | Menor = melhor |
-| **Taxa de Erro (%)** | (Erros / 64) × 100 | < 25% = normal |
-| **Erros Perseverativos** | Erros usando regra anterior | Indicador de rigidez cognitiva |
-| **Erros Não-Perseverativos** | Outros erros | Indicador de formação de conceito |
-| **% Perseverativo** | (Pers / Total Erros) × 100 | > 50% = alta perseveração |
-| **Categorias Completadas** | Séries de 10 acertos | 5-6 = excelente |
-| **Tempo Total** | Duração do teste | Variável (sem limite) |
-
-### Dados por Tentativa (Trial-Level)
-
-Cada tentativa registra:
-- Número da tentativa (1-64)
-- Regra ativa (cor/forma/número)
-- Carta de resposta (cor, forma, número)
-- Carta selecionada (índice 0-3)
-- Resultado (correto/incorreto)
-- Tipo de erro (perseverativo/não-perseverativo/N/A)
-- Timestamp (ISO 8601)
-- Sequência de acertos consecutivos
-
-## 💾 Exportação de Dados
-
-### Formato PDF
-
-Relatório formatado para impressão contendo:
-- Cabeçalho com data/hora
-- Resumo executivo das métricas
-- Interpretação qualitativa
-- Ideal para: laudos clínicos, relatórios
-
-**Arquivo gerado**: `wcst-64-resultado.pdf`
-
-### Formato CSV
-
-Dados tabulares compatíveis com análise estatística:
-
-```csv
-Tentativa,Regra,Cor_Resposta,Forma_Resposta,Numero_Resposta,Carta_Selecionada,Correto,Tipo_Erro,Timestamp
-1,color,red,star,3,0,true,N/A,2025-09-30T10:23:45.123Z
-2,color,blue,circle,2,1,false,non-perseverative,2025-09-30T10:23:48.456Z
-...
-```
-
-**Compatível com:**
-- SPSS, R, Python (pandas)
-- Excel, Google Sheets
-- Tableau, Power BI
-
-**Arquivo gerado**: `wcst-64-dados.csv`
-
-### Formato JSON
-
-Estrutura completa hierárquica:
-
-```json
-{
-  "testInfo": {
-    "name": "WCST-64",
-    "version": "1.0",
-    "date": "2025-09-30T10:23:45.123Z"
-  },
-  "summary": {
-    "totalTrials": 64,
-    "totalErrors": 18,
-    "perseverativeErrors": 9,
-    "nonPerseverativeErrors": 9,
-    "completedCategories": 4,
-    "durationSeconds": 720
-  },
-  "trials": [...]
-}
-```
-
-**Ideal para:**
-- Processamento programático
-- APIs e integrações
-- Análises customizadas
-
-**Arquivo gerado**: `wcst-64-completo.json`
-
-## 📈 Interpretação dos Resultados
-
-### Classificação de Desempenho
-
-#### Categorias Completadas
-
-| Categorias | Classificação | Interpretação |
-|------------|---------------|---------------|
-| 5-6 | Excelente | Flexibilidade cognitiva superior |
-| 3-4 | Bom | Desempenho adequado |
-| 1-2 | Abaixo da Média | Dificuldade moderada |
-| 0 | Deficitário | Rigidez cognitiva significativa |
-
-#### Erros Perseverativos
-
-| % Perseverativo | Interpretação |
-|-----------------|---------------|
-| < 30% | Normal |
-| 30-50% | Leve tendência à perseveração |
-| 50-70% | Perseveração moderada |
-| > 70% | Perseveração severa |
-
-### Padrões Clínicos Comuns
-
-**Alta Perseveração + Poucas Categorias:**
-- Sugere disfunção do córtex pré-frontal dorsolateral
-- Comum em lesões frontais, esquizofrenia
-
-**Muitos Erros Não-Perseverativos:**
-- Dificuldade na formação inicial de conceitos
-- Pode indicar déficit de atenção ou working memory
-
-**Tempo Prolongado:**
-- Pode indicar indecisão, ansiedade ou lentidão processual
-- Considerar fatores emocionais
-
-### ⚠️ Limitações e Considerações
-
-1. **Não é diagnóstico**: O WCST é uma ferramenta de triagem, não substitui avaliação completa
-2. **Influência de variáveis**: Idade, escolaridade, QI afetam o desempenho
-3. **Especificidade**: Teste pode ser alterado por danos em várias regiões cerebrais
-4. **Contexto**: Sempre interpretar junto com história clínica e outros testes
-
-## 🖥️ Compatibilidade
-
-### Navegadores Suportados
-
-| Navegador | Versão Mínima | Status |
-|-----------|---------------|--------|
-| Chrome | 90+ | ✅ Testado |
-| Firefox | 88+ | ✅ Testado |
-| Safari | 14+ | ✅ Testado |
-| Edge | 90+ | ✅ Testado |
-| Opera | 76+ | ✅ Compatível |
-| Samsung Internet | 14+ | ✅ Compatível |
-
-### Dispositivos
-
-- 📱 **Smartphones**: iOS 12+, Android 8+
-- 📱 **Tablets**: iPad, Android tablets
-- 💻 **Desktop**: Windows 10+, macOS 10.14+, Linux
-- 🖥️ **Resoluções**: 320px - 4K
-
-### Requisitos Técnicos
-
-- **JavaScript**: Habilitado (essencial)
-- **Cookies**: Não necessário
-- **Conexão**: Apenas no primeiro acesso
-- **Armazenamento**: ~500KB
-
-## 📚 Referências
-
-### Artigos Fundamentais
-
-1. **Berg, E. A. (1948)**. A simple objective technique for measuring flexibility in thinking. *Journal of General Psychology*, 39, 15-22.
-
-2. **Grant, D. A., & Berg, E. A. (1948)**. A behavioral analysis of degree of reinforcement and ease of shifting to new responses in a Weigl-type card-sorting problem. *Journal of Experimental Psychology*, 38, 404-411.
-
-3. **Milner, B. (1963)**. Effects of different brain lesions on card sorting. *Archives of Neurology*, 9, 90-100.
-
-4. **Heaton, R. K., Chelune, G. J., Talley, J. L., Kay, G. G., & Curtiss, G. (1993)**. *Wisconsin Card Sorting Test Manual: Revised and Expanded*. Psychological Assessment Resources.
-
-5. **Nelson, H. E. (1976)**. A modified card sorting test sensitive to frontal lobe defects. *Cortex*, 12, 313-324.
-
-### Revisões e Meta-Análises
-
-6. **Nyhus, E., & Barceló, F. (2009)**. The Wisconsin Card Sorting Test and the cognitive assessment of prefrontal executive functions: A critical update. *Brain and Cognition*, 71(3), 437-451.
-
-7. **Lange, F., Seer, C., & Kopp, B. (2017)**. Cognitive flexibility in neurological disease: Cognitive components and event-related potentials. *Neuroscience & Biobehavioral Reviews*, 83, 496-507.
-
-### Normas e Padronização
-
-8. **Schretlen, D. J. (2010)**. *Modified Wisconsin Card Sorting Test (M-WCST): Professional Manual*. Psychological Assessment Resources.
-
-## 📄 Licença
-
-Este projeto está licenciado sob a **MIT License** - veja o arquivo [LICENSE](LICENSE) para detalhes.
-
-```
-MIT License
-
-Copyright (c) 2025
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software...
-```
-
-### Uso Clínico
-
-Para uso clínico, recomenda-se:
-- Registro no conselho profissional apropriado
-- Supervisão adequada para aplicação e interpretação
-- Consentimento informado dos participantes
-- Conformidade com regulamentações locais (CFP, APA, etc.)
-
-## 🤝 Contribuições
-
-Contribuições são bem-vindas! Para contribuir:
-
-1. Fork o projeto
-2. Crie uma branch para sua feature (`git checkout -b feature/MinhaFeature`)
-3. Commit suas mudanças (`git commit -m 'Adiciona MinhaFeature'`)
-4. Push para a branch (`git push origin feature/MinhaFeature`)
-5. Abra um Pull Request
-
-### Áreas para Contribuição
-
-- [ ] Tradução para outros idiomas
-- [ ] Integração com REDCap/LimeSurvey
-- [ ] Versão com 128 cartas (WCST completo)
-- [ ] Análise de curva de aprendizagem
-- [ ] Visualizações gráficas interativas
-- [ ] Modo para pesquisadores (customizações)
-
 
 ---
 
-## ⚕️ Aviso Ético
+## Paradigma
 
-Este software é fornecido apenas para fins educacionais e de pesquisa. Não substitui avaliação neuropsicológica profissional. Profissionais devem ter treinamento adequado para administração e interpretação do WCST conforme normas éticas e regulamentações locais.
+- **Baralho WCST-64 canônico** (primeiro baralho de 64 cartas), comparável à versão de 128
+  (correlações ~0,7–0,9 entre subescores; Greve, 2001).
+- **Critério de troca de regra:** **10 acertos consecutivos** (configurável; 6 para variante tipo
+  Nelson).
+- **Ordem fixa de regras:** **Cor → Forma → Número → Cor → Forma → Número** (Heaton et al., 1993).
+- O participante **não é avisado** de que a regra muda. **Sem trials de treino.**
+- **Feedback imediato** "Correto/Incorreto" com **texto + ícone** (não apenas cor).
 
-**Desenvolvido com base em literatura científica e boas práticas em neuropsicologia computacional.**
+## Cartas-estímulo canônicas
+
+| Carta | Número | Forma     | Cor      |
+|:-----:|:------:|-----------|----------|
+| 1     | 1      | triângulo | vermelho |
+| 2     | 2      | estrela   | verde    |
+| 3     | 3      | cruz      | **amarelo** |
+| 4     | 4      | círculo   | **azul**    |
+
+> **Correção em relação à versão anterior:** as cores das cartas 3 e 4 estavam trocadas
+> (cruz azul / círculo amarelo). Agora seguem o canônico: **3 = cruz amarela**, **4 = círculo azul**.
+
+Dimensões: **Cor** = {vermelho, verde, amarelo, azul}; **Forma** = {triângulo, estrela, cruz,
+círculo}; **Número** = {1, 2, 3, 4}.
+
+## Gerador de baralho com *seed*
+
+As cartas-resposta **não são aleatórias**. `buildDeck(config)` gera uma **sequência controlada e
+reprodutível** com um PRNG determinístico (**mulberry32**): **mesmo *seed* + mesmos parâmetros ⇒
+baralho idêntico** (verificado byte-a-byte entre desktop e mobile).
+
+**Restrições estruturais (documentadas no código):**
+
+- Cada carta-resposta casa com **exatamente uma** carta-estímulo por dimensão.
+- **Ambiguidade (Heaton):** uma carta é **ambígua** sob a regra ativa se casa com a carta-estímulo
+  **correta** em **mais de uma** dimensão; **inambígua** se casa em **apenas uma**.
+- Excluem-se cartas "perfeitas" (idênticas a uma estímulo nas 3 dimensões).
+- **Proporção-alvo de ambíguas ≈ 0,5** (configurável), com **anti-clusterização** (sem corridas
+  longas do mesmo tipo) — garante oportunidades para a *sandwich rule* e para pontuar perseveração.
+- A **1ª carta de cada bloco** de regra (cronograma canônico) é **inambígua**, para **ancorar a
+  pontuação** logo após cada troca.
+- O *seed* é exposto em todos os exports (rastreabilidade).
+
+> A ambiguidade é, ao final, **pontuada dinamicamente** contra a regra **realizada** (que depende do
+> desempenho), portanto é sempre correta independentemente de quando as trocas de fato ocorrem; o
+> gerador apenas otimiza as propriedades estatísticas contra o cronograma canônico.
+
+**Parâmetros configuráveis:** `numCards` (64 *default*; 128), `categoryCriterion` (10 *default*; 6),
+`seed`, `ambiguousProportion`.
+
+## Método de pontuação
+
+Função **pura** `scoreSession(trials, config)` — sem DOM, determinística, auditável. Implementa
+Heaton (1993) com o procedimento **resposta-a-resposta** de Berry & Miles (2024).
+
+**Cada resposta é pontuada em três eixos** e gravada no log:
+**Correto/Incorreto**, **Ambíguo/Inambíguo**, **Perseverativo/Não-perseverativo**.
+
+**Princípio perseverado (*perseverated-to principle*, ptp):**
+
+1. **1ª categoria:** estabelecido após a **primeira resposta inambígua incorreta** — o ptp passa a
+   ser a dimensão a que essa resposta correspondeu (a resposta estabelecedora **não** é perseverativa).
+2. **Após completar uma categoria** (10 acertos): a **regra correta anterior** torna-se o ptp da
+   categoria seguinte.
+3. **Dentro de uma categoria:** o ptp pode mudar após **3 erros inambíguos consecutivos** numa nova
+   dimensão; o novo ptp vigora **a partir do 2º** desses erros (2º e 3º = primeiros PR do novo ptp).
+
+**Perseverative Response (PR):** resposta (correta ou incorreta) que casa com o ptp vigente.
+- **Inambígua** que casa com o ptp → perseverativa.
+- **Ambígua** → **sandwich rule:** perseverativa **apenas** se ensanduichada entre **duas respostas
+  inambíguas perseverativas** (anterior e posterior) e casando com o ptp vigente.
+
+**Perseverative Error (PE):** PR que é também incorreta (todo PE é PR; nem todo PR é PE).
+**Nonperseverative Error (NPE):** erros totais − PE.
+
+Cada ramo lógico tem **comentário no código** mapeando para o manual (Heaton 1993) / Miles et al. (2021).
+
+## Variáveis calculadas
+
+**Acurácia / conceitualização**
+- **Trials administrados** (64).
+- **Total de respostas corretas** (nº e %).
+- **Total de erros** e **% de erros**.
+- **Conceptual Level Responses (CLR):** nº e % de respostas em **séries de ≥ 3 acertos consecutivos**.
+- **Categorias completadas** (séries de 10 acertos).
+- **Trials to Complete First Category** (nº de trials até a 1ª série de 10; vazio se não atingida).
+
+**Perseveração / flexibilidade (reportadas separadamente)**
+- **Perseverative Responses** (nº e %).
+- **Perseverative Errors** (nº e %).
+- **Nonperseverative Errors** (nº e %).
+
+**Lapsos / aprendizado**
+- **Failure to Maintain Set (FMS):** nº de vezes em que houve **≥ 5 acertos consecutivos seguidos de
+  erro** antes de completar a categoria.
+- **Learning to Learn:** variação média na taxa de erros entre categorias completadas sucessivas;
+  computada apenas com **≥ 3 categorias** completadas (caso contrário, "não computável").
+
+**Cronométricas** (RT em ms, de `performance.now()` no *onset* do estímulo ao 1º toque válido)
+- **RT mediano**; **RT mediano em acertos vs. erros**.
+- **Custo de shift:** RT médio nos **3 primeiros trials após troca de regra** vs. estado estável.
+- **Post-error slowing:** RT após erro − RT após acerto.
+- **RT após feedback negativo**.
+
+## Modo pesquisa
+
+Flag **desligada por padrão** (examinador). Quando ligada, adiciona:
+- **Decomposição de erros** à la **Barceló & Knight (2002):** perseverativos vs. eficientes/exploratórios
+  vs. aleatórios (heurística documentada).
+- **Hooks de exportação para modelagem por *reinforcement learning*** (model-based + model-free;
+  Steinke et al., 2020): por trial — dimensão(ões) escolhida(s), dimensão correta, flag de
+  ambiguidade, feedback em *t* e *t−1*.
+
+## Flags de qualidade de dados
+
+Espelham critérios de exclusão da literatura; marcam a sessão como **"potencialmente inválida"**:
+- **RT implausivelmente curtos** (`< 200 ms`).
+- **Sobreuso de uma carta** (frequência de escolha **> média ± 3 DP** entre as 4 cartas) — sugere
+  resposta *haphazard* (cf. Steinke et al., 2020).
+
+## Exportação de dados
+
+Otimizada para análise em **R**. Nomes de colunas **estáveis e documentados** (não quebram scripts).
+Timestamps **ISO 8601**.
+
+1. **CSV trial-a-trial** (formato *long*/tidy, uma linha por trial). Colunas:
+   `session_id, seed, trial, rule_active, resp_color, resp_shape, resp_number, ambiguous,
+   matches_color, matches_shape, matches_number, selected_card, chosen_dimension, correct,
+   perseverated_to, perseverative_response, perseverative_error, error_type, run_correct, rt_ms,
+   feedback_prev, timestamp_iso`.
+2. **CSV de resumo** (uma linha por sessão; todas as variáveis agregadas + config), para `rbind`
+   entre participantes.
+3. **JSON completo** hierárquico: `testInfo`, `config` (com *seed* e parâmetros), `summary`, `trials[]`.
+4. **PDF de laudo** via **impressão nativa do navegador** ("Imprimir / Salvar como PDF") — 100%
+   offline, sem dependências. Deixa claro que escores são brutos e que T-scores exigem normas
+   licenciadas.
+5. **Codebook** (`wcst64_codebook.csv`): dicionário de variáveis (nível trial e summary).
+
+Exemplo de leitura em R:
+
+```r
+trials  <- read.csv("wcst64_P001_seed12345_trials.csv")
+summary <- read.csv("wcst64_P001_seed12345_summary.csv")
+book    <- read.csv("wcst64_codebook.csv")
+# empilhar vários participantes:
+# all_summ <- do.call(rbind, lapply(arquivos, read.csv))
+```
+
+## Uso e administração
+
+- **Iniciar:** abra `index.html` (ou hospede no GitHub Pages) e toque em **Iniciar**.
+- **Tela do examinador** (oculta): **pressione e segure o título** por ~0,7 s, ou abra com
+  **`?examiner=1`**. Permite definir **ID da sessão, *seed*, nº de cartas, critério de categoria,
+  proporção de ambíguas e modo pesquisa**.
+- **Parâmetros por URL** (rastreáveis): `?id=P001&seed=12345&n=64&criterion=10&research=1&ambig=0.5`.
+- **Recuperação de sessão:** progresso é salvo em `localStorage`; se a aba fechar, a tela inicial
+  oferece **recuperar a sessão anterior**.
+- **Instruções:** leitura autônoma ou **em voz alta** (Web Speech API, quando disponível).
+- **RT preciso:** *onset* registrado no render da carta-resposta; múltiplos toques bloqueados.
+
+## Testes e validação
+
+- **Testes unitários do escore** embutidos (mesmo código do app): abra **`?selftest=1`** para a aba
+  oculta de testes, ou rode no Node:
+  ```bash
+  node tools/run-tests.mjs           # extrai o PURE-CORE do index.html e roda runUnitTests()
+  ```
+  Cobrem: categorias/CLR/trials-1ª-categoria; perseveração clássica pós-shift (PR/PE); NPE;
+  mudança de ptp dentro da categoria (regra dos 3 erros); **sandwich rule**; FMS; determinismo do
+  baralho; âncora inambígua + proporção de ambíguas.
+- **Validação cross-platform:** `buildDeck` e `scoreSession` produzem resultados **idênticos** no
+  navegador e no Node para o mesmo *seed*/log (mesmo baralho e mesmos escores em desktop e mobile).
+
+## Limitações
+
+1. **Não diagnóstico**; escores **brutos** (sem T-scores normativos).
+2. Idade, escolaridade e QI afetam o desempenho.
+3. Sensível a disfunções de várias regiões cerebrais (não específico do córtex pré-frontal).
+4. **Não daltônico-seguro** (cor é dimensão de classificação).
+5. *Learning to Learn* e a decomposição de erros (pesquisa) são **análogos computacionais
+   transparentes**, não a rotina proprietária do manual licenciado.
+
+## Referências
+
+- Heaton RK, Chelune GJ, Talley JL, Kay GG, Curtiss G. *WCST Manual: Revised and Expanded.* PAR, 1993.
+- Kongs SK, Thompson LL, Iverson GL, Heaton RK. *WCST-64 Card Version.* PAR, 2000.
+- Greve KW. The WCST-64: a standardized short-form of the WCST. *Clin Neuropsychol.* 2001;15(2):228–234.
+- Nelson HE. A modified card sorting test sensitive to frontal lobe defects. *Cortex.* 1976;12:313–324.
+- Miles S, Howlett CA, Berryman C, et al. Considerations for using the WCST to assess cognitive
+  flexibility. *Behav Res Methods.* 2021;53(5):2083–2091.
+- Berry/Miles. An improved diagrammatic procedure for interpreting and scoring the WCST.
+  *Behav Res Methods.* 2024.
+- Barceló F, Knight RT. Both random and perseverative errors underlie WCST deficits in prefrontal
+  patients. *Neuropsychologia.* 2002;40(3):349–356.
+- Steinke A, Lange F, Kopp B. Parallel model-based and model-free reinforcement learning for card
+  sorting performance. *Sci Rep.* 2020;10:15464.
+- Nyhus E, Barceló F. The WCST and the cognitive assessment of prefrontal executive functions:
+  a critical update. *Brain Cogn.* 2009;71(3):437–451.
+
+## Licença
+
+**MIT.** Para uso clínico: registro profissional apropriado, supervisão adequada, consentimento
+informado e conformidade com regulamentações locais (CFP, APA, etc.).
+
+Veja [CHANGELOG.md](CHANGELOG.md) para o resumo das mudanças desta refatoração.
 
 ---
 
-**Versão**: 1.0.0  
-**Última Atualização**: Setembro 2025  
-**Status**: Produção
+**Versão:** 2.0.0 · **Status:** pesquisa/educação · escores brutos (sem normas proprietárias).
