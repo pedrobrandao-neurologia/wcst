@@ -3,659 +3,1186 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>WCST-64 - Wisconsin Card Sorting Test</title>
+    <title>WCST-64 (inspirado) — Card Sorting</title>
+    <!--
+      WCST-64 (inspirado) — instrumento digital de card sorting para PESQUISA e EDUCAÇÃO.
+      Arquivo único, offline-ready, mobile-first, dados processados localmente (privacidade).
+
+      AVISO ÉTICO/LEGAL: "inspirado no WCST". NÃO reproduz o baralho proprietário da PAR
+      nem suas normas (T-scores). Conversões normativas exigem o instrumento licenciado.
+      NÃO é instrumento diagnóstico. Interpretação exige profissional treinado.
+
+      Pontuação: Heaton et al. (1993), WCST Manual: Revised and Expanded (PAR);
+      procedimento resposta-a-resposta de Berry & Miles (2024); reporte separado de
+      Perseverative Responses e Perseverative Errors conforme Miles et al. (2021).
+    -->
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        :root {
+            --brand: #4a4a8a;          /* contraste AA sobre branco */
+            --brand-2: #6a4a8a;
+            --ok: #1e7d3c;             /* verde com contraste reforçado */
+            --err: #c0392b;            /* vermelho com contraste reforçado */
+            --ink: #222;
+            --muted: #555;
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #5b6bd6 0%, #6a4a8a 100%);
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 10px;
+            display: flex; justify-content: center; align-items: flex-start;
+            padding: 10px; color: var(--ink);
             touch-action: manipulation;
         }
 
         .container {
-            background: white;
-            border-radius: 20px;
+            background: #fff; border-radius: 20px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            max-width: 1200px;
-            width: 100%;
-            padding: 20px;
-            min-height: 600px;
+            max-width: 1100px; width: 100%; padding: 22px; margin: 10px 0;
+            min-height: 560px;
         }
 
-        .screen {
-            display: none;
-        }
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.25s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: translateY(0);} }
 
-        .screen.active {
-            display: block;
-            animation: fadeIn 0.3s ease-in;
-        }
+        h1 { color: var(--brand); text-align: center; margin-bottom: 14px; font-size: clamp(1.4rem, 4vw, 2.3rem); }
+        h2.sub { text-align: center; color: var(--muted); margin-bottom: 22px; font-weight: 600; font-size: clamp(.95rem,2.6vw,1.2rem); }
+        h3 { margin-bottom: 10px; color: var(--brand); }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        h1 {
-            color: #667eea;
-            text-align: center;
-            margin-bottom: 20px;
-            font-size: clamp(1.5rem, 4vw, 2.5rem);
-        }
-
-        .instructions {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            line-height: 1.6;
-        }
+        .panel { background: #f6f7fb; padding: 18px; border-radius: 12px; margin-bottom: 16px; line-height: 1.6; }
+        .notice { border-left: 5px solid #e0a800; background: #fff8e6; }
+        .notice.danger { border-left-color: var(--err); background: #fdecea; }
+        .small { font-size: .86rem; color: var(--muted); }
 
         .btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            border-radius: 10px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: all 0.3s;
-            display: block;
-            margin: 20px auto;
-            min-width: 200px;
-            font-weight: 600;
+            background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
+            color: #fff; border: none; padding: 15px 28px; border-radius: 10px;
+            font-size: 16px; cursor: pointer; transition: transform .15s, box-shadow .15s;
+            display: block; margin: 18px auto; min-width: 220px; min-height: 48px; font-weight: 700;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(74,74,138,0.4); }
+        .btn:active { transform: translateY(0); }
+        .btn.secondary { background: #eef0ff; color: var(--brand); border: 2px solid var(--brand); }
+        .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .btn-small { min-width: 130px; padding: 11px 16px; font-size: 14px; margin: 6px; }
+        button:focus-visible, a:focus-visible, .card:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 3px solid #1a73e8; outline-offset: 2px;
         }
 
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .btn:active {
-            transform: translateY(0);
-        }
-
-        .game-area {
-            display: flex;
-            flex-direction: column;
-            gap: 30px;
-            padding: 20px 0;
-        }
-
-        .stimulus-cards {
-            display: flex;
-            justify-content: center;
-            gap: clamp(10px, 3vw, 30px);
-            flex-wrap: wrap;
-        }
+        .game-area { display: flex; flex-direction: column; gap: 22px; padding: 12px 0; }
+        .stimulus-cards { display: flex; justify-content: center; gap: clamp(8px, 3vw, 26px); flex-wrap: wrap; }
 
         .card {
-            width: clamp(80px, 15vw, 140px);
-            height: clamp(100px, 18vw, 180px);
-            background: white;
-            border: 3px solid #ddd;
-            border-radius: 12px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.3s;
-            padding: 10px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            touch-action: manipulation;
+            width: clamp(74px, 15vw, 130px); height: clamp(96px, 18vw, 168px);
+            background: #fff; border: 3px solid #ccc; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: transform .2s, box-shadow .2s, border-color .2s;
+            padding: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            min-width: 44px; min-height: 44px; position: relative;
         }
+        .card .keynum { position: absolute; top: 4px; left: 7px; font-size: .72rem; color: #888; font-weight: 700; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.2); border-color: var(--brand); }
+        .card.stimulus { cursor: pointer; }
+        .card.response { border-color: var(--brand-2); border-width: 4px; cursor: default; }
+        .card.response:hover { transform: none; }
+        .card.disabled { pointer-events: none; opacity: .9; }
 
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-            border-color: #667eea;
-        }
-
-        .card.stimulus {
-            cursor: default;
-        }
-
-        .card.stimulus:hover {
-            transform: none;
-        }
-
-        .card.response {
-            border-color: #764ba2;
-            border-width: 4px;
-        }
-
-        .shape-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-            width: 100%;
-            height: 100%;
-        }
-
-        .shape {
-            width: clamp(20px, 4vw, 35px);
-            height: clamp(20px, 4vw, 35px);
-        }
-
+        .shape-container { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 7px; width: 100%; height: 100%; }
+        .shape { width: clamp(18px, 4vw, 32px); height: clamp(18px, 4vw, 32px); }
         .circle { border-radius: 50%; }
         .star { clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
         .triangle { clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
         .cross { clip-path: polygon(40% 0%, 60% 0%, 60% 40%, 100% 40%, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0% 60%, 0% 40%, 40% 40%); }
-
-        .red { background-color: #e74c3c; }
-        .green { background-color: #2ecc71; }
-        .blue { background-color: #3498db; }
-        .yellow { background-color: #f1c40f; }
+        /* Cores das dimensões. ATENÇÃO: cor é dimensão de classificação => teste NÃO é daltônico-seguro. */
+        .red { background-color: #d62828; } .green { background-color: #1b9e4b; }
+        .blue { background-color: #1f6fb2; } .yellow { background-color: #e6b800; }
 
         .feedback {
-            text-align: center;
-            font-size: clamp(1.2rem, 3vw, 1.8rem);
-            font-weight: bold;
-            min-height: 40px;
-            padding: 10px;
-            border-radius: 10px;
-            transition: all 0.3s;
+            text-align: center; font-size: clamp(1.1rem, 3vw, 1.7rem); font-weight: 800;
+            min-height: 44px; padding: 10px; border-radius: 10px; transition: all .2s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
         }
+        .feedback.correct { color: var(--ok); background: rgba(30,125,60,0.10); }
+        .feedback.incorrect { color: var(--err); background: rgba(192,57,43,0.10); }
+        .fb-icon { font-size: 1.3em; }
 
-        .feedback.correct {
-            color: #2ecc71;
-            background: rgba(46, 204, 113, 0.1);
-        }
+        .progress { background: #eceef4; height: 28px; border-radius: 14px; overflow: hidden; margin: 14px 0; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #1b9e4b, #16823d); transition: width .3s; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: .9rem; }
 
-        .feedback.incorrect {
-            color: #e74c3c;
-            background: rgba(231, 76, 60, 0.1);
-        }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 10px 0 18px; }
+        .stat-item { background: #f6f7fb; padding: 14px; border-radius: 10px; text-align: center; }
+        .stat-label { font-size: .82rem; color: var(--muted); margin-bottom: 5px; }
+        .stat-value { font-size: 1.4rem; font-weight: 800; color: var(--brand); }
+        .stat-value small { font-size: .8rem; color: var(--muted); font-weight: 600; }
+        .section-title { margin: 18px 0 6px; color: var(--brand-2); border-bottom: 2px solid #eceef4; padding-bottom: 4px; }
 
-        .progress {
-            background: #f0f0f0;
-            height: 30px;
-            border-radius: 15px;
-            overflow: hidden;
-            margin: 20px 0;
-        }
+        .badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: .85rem; }
+        .badge.valid { background: rgba(30,125,60,.12); color: var(--ok); }
+        .badge.invalid { background: rgba(192,57,43,.12); color: var(--err); }
 
-        .progress-bar {
-            height: 100%;
-            background: linear-gradient(90deg, #2ecc71, #27ae60);
-            transition: width 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-        }
+        /* Formulário do examinador */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .form-grid label { display: flex; flex-direction: column; font-size: .9rem; color: var(--muted); gap: 6px; font-weight: 600; }
+        .form-grid input, .form-grid select { padding: 11px; border: 2px solid #d3d7e6; border-radius: 8px; font-size: 15px; min-height: 44px; }
+        .switch-row { display: flex; align-items: center; gap: 10px; grid-column: 1 / -1; }
+        .switch-row input { width: 22px; height: 22px; }
 
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 15px;
-            margin: 20px 0;
-        }
-
-        .stat-item {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 10px;
-            text-align: center;
-        }
-
-        .stat-label {
-            font-size: 0.9rem;
-            color: #666;
-            margin-bottom: 5px;
-        }
-
-        .stat-value {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #667eea;
-        }
-
-        .export-buttons {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .btn-small {
-            min-width: 120px;
-            padding: 10px 20px;
-            font-size: 14px;
-        }
+        ul, ol { margin: 12px 0 12px 24px; line-height: 1.8; }
 
         @media (max-width: 768px) {
-            .container {
-                padding: 15px;
-                border-radius: 15px;
-            }
-
-            .stimulus-cards {
-                gap: 10px;
-            }
-
-            .stats {
-                grid-template-columns: repeat(2, 1fr);
-            }
+            .container { padding: 14px; border-radius: 14px; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .form-grid { grid-template-columns: 1fr; }
         }
+        @media (max-width: 460px) { .stats { grid-template-columns: 1fr; } }
 
-        @media (max-width: 480px) {
-            .stats {
-                grid-template-columns: 1fr;
-            }
+        /* ---------- Impressão / "Salvar como PDF" (offline, sem dependências) ---------- */
+        #print-report { display: none; }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .container { box-shadow: none; max-width: 100%; }
+            .screen, .btn, .btn-row, .export-buttons { display: none !important; }
+            #print-report { display: block !important; color: #000; padding: 8px 4px; }
+            #print-report h1 { color: #000; }
+            #print-report table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+            #print-report td, #print-report th { border: 1px solid #999; padding: 5px 8px; font-size: 12px; text-align: left; }
+            #print-report .disclaimer { font-size: 11px; border: 1px solid #000; padding: 8px; margin-top: 12px; }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <!-- Tela Inicial -->
+        <!-- ===================== Tela Inicial ===================== -->
         <div id="welcome-screen" class="screen active">
-            <h1>🧠 WCST-64</h1>
-            <h2 style="text-align: center; color: #666; margin-bottom: 30px;">Wisconsin Card Sorting Test</h2>
-            <div class="instructions">
-                <h3 style="margin-bottom: 15px;">📋 Sobre o Teste</h3>
-                <p>O WCST é um teste neuropsicológico que avalia:</p>
-                <ul style="margin: 15px 0 15px 25px;">
-                    <li>Raciocínio abstrato</li>
-                    <li>Flexibilidade cognitiva</li>
-                    <li>Capacidade de mudança de estratégia</li>
-                    <li>Funções executivas do córtex pré-frontal</li>
-                </ul>
-                <p style="margin-top: 15px;"><strong>Duração:</strong> Aproximadamente 10-15 minutos</p>
-                <p><strong>Idade:</strong> A partir de 6.5 anos</p>
+            <h1 id="app-title" title="Examinador: pressione e segure para configurar">🧠 WCST-64 <span class="small">(inspirado)</span></h1>
+            <h2 class="sub">Teste de Classificação de Cartas — pesquisa &amp; educação</h2>
+
+            <div class="panel notice danger" role="note">
+                <strong>⚠️ Aviso ético/legal.</strong> Instrumento <strong>inspirado no WCST</strong>, para
+                <strong>pesquisa e educação</strong>. Não reproduz o baralho proprietário da PAR nem suas normas;
+                escores são <strong>brutos</strong> (sem T-scores — estes exigem o instrumento licenciado).
+                <strong>Não é instrumento diagnóstico</strong>; a interpretação exige profissional treinado.
             </div>
-            <button class="btn" onclick="app.showInstructions()">Iniciar Teste</button>
+
+            <div class="panel notice" role="note">
+                <strong>👁️ Discromatopsia.</strong> Como <strong>cor é uma dimensão de classificação</strong>, este teste
+                <strong>não é seguro para daltônicos</strong>. Recomenda-se triagem de discromatopsia como critério de exclusão.
+            </div>
+
+            <div class="panel">
+                <h3>📋 Sobre</h3>
+                <p>Avalia raciocínio abstrato, flexibilidade cognitiva e a capacidade de mudar de estratégia a partir de feedback.</p>
+                <p class="small" style="margin-top:8px;"><strong>Duração:</strong> ~10–15 min · Sem tentativas de treino · A regra muda sem aviso.</p>
+            </div>
+
+            <div id="resume-box" class="panel notice" style="display:none;" role="note">
+                <strong>↩️ Sessão anterior encontrada.</strong> <span id="resume-info"></span>
+                <div class="btn-row" style="margin-top:10px;">
+                    <button class="btn btn-small" onclick="App.resumeSession()">Recuperar sessão</button>
+                    <button class="btn btn-small secondary" onclick="App.discardSession()">Descartar</button>
+                </div>
+            </div>
+
+            <button class="btn" onclick="App.goInstructions()">Iniciar</button>
+            <p class="small" style="text-align:center;">Examinador: pressione e segure o título (ou abra com <code>?examiner=1</code>) para configurar.</p>
         </div>
 
-        <!-- Tela de Instruções -->
+        <!-- ===================== Configuração (Examinador) ===================== -->
+        <div id="config-screen" class="screen">
+            <h1>⚙️ Configuração do examinador</h1>
+            <div class="panel">
+                <div class="form-grid">
+                    <label>ID participante/sessão
+                        <input id="cfg-id" type="text" placeholder="ex.: P001" autocomplete="off">
+                    </label>
+                    <label>Seed (reprodutibilidade)
+                        <input id="cfg-seed" type="number" value="12345" step="1">
+                    </label>
+                    <label>Nº de cartas
+                        <select id="cfg-ncards"><option value="64">64 (padrão)</option><option value="128">128</option></select>
+                    </label>
+                    <label>Critério de categoria
+                        <select id="cfg-criterion"><option value="10">10 (padrão)</option><option value="6">6 (tipo Nelson)</option></select>
+                    </label>
+                    <label>Proporção de ambíguas (0–1)
+                        <input id="cfg-ambig" type="number" value="0.5" step="0.05" min="0" max="1">
+                    </label>
+                    <label>&nbsp;</label>
+                    <div class="switch-row">
+                        <input id="cfg-research" type="checkbox">
+                        <label for="cfg-research" style="flex-direction:row;">Modo pesquisa (variáveis avançadas + decomposição de erros)</label>
+                    </div>
+                </div>
+                <p class="small" style="margin-top:10px;">Mesmo <em>seed</em> + mesmos parâmetros ⇒ baralho e escores idênticos (desktop e mobile).</p>
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-small" onclick="App.applyConfigAndStart()">Aplicar e iniciar</button>
+                <button class="btn btn-small secondary" onclick="App.showScreen('welcome-screen')">Voltar</button>
+            </div>
+        </div>
+
+        <!-- ===================== Instruções ===================== -->
         <div id="instructions-screen" class="screen">
             <h1>📖 Instruções</h1>
-            <div class="instructions">
-                <h3>Como Jogar:</h3>
-                <ol style="margin: 15px 0 15px 25px; line-height: 2;">
-                    <li>Você verá 4 cartas de referência na parte superior</li>
-                    <li>Uma carta de resposta aparecerá abaixo</li>
-                    <li>Clique em uma das 4 cartas de referência para combinar</li>
-                    <li>Você pode combinar por: <strong>COR</strong>, <strong>FORMA</strong> ou <strong>NÚMERO</strong></li>
-                    <li>Você receberá feedback: ✓ (correto) ou ✗ (incorreto)</li>
-                    <li>A regra muda sem aviso após 10 acertos consecutivos</li>
-                    <li>Use o feedback para descobrir a nova regra</li>
+            <div class="panel">
+                <ol>
+                    <li>Você verá <strong>4 cartas de referência</strong> no topo e <strong>1 carta de resposta</strong> abaixo.</li>
+                    <li>Toque na carta de referência que você acha que <strong>combina</strong> com a de resposta.</li>
+                    <li>Pode-se combinar por <strong>COR</strong>, <strong>FORMA</strong> ou <strong>NÚMERO</strong> — descubra qual.</li>
+                    <li>Você recebe feedback imediato: <strong>✓ Correto</strong> ou <strong>✗ Incorreto</strong> (texto + ícone).</li>
+                    <li>A regra <strong>muda sem aviso</strong>. Use o feedback para descobrir a nova regra.</li>
                 </ol>
-                <p style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-top: 15px;">
-                    <strong>⚠️ Importante:</strong> Não há tempo limite. Relaxe e tente descobrir o padrão!
-                </p>
+                <p class="small">Sem tempo limite. Não há tentativas de treino.</p>
             </div>
-            <button class="btn" onclick="app.startTest()">Começar Agora</button>
+            <div class="btn-row">
+                <button class="btn btn-small" onclick="App.startTest()">Começar agora</button>
+                <button class="btn btn-small secondary" id="tts-btn" onclick="App.readInstructions()">🔊 Ler em voz alta</button>
+            </div>
         </div>
 
-        <!-- Tela do Teste -->
+        <!-- ===================== Teste ===================== -->
         <div id="test-screen" class="screen">
             <h1>WCST-64</h1>
-            
-            <div class="progress">
-                <div class="progress-bar" id="progress-bar">0/64</div>
-            </div>
-
+            <div class="progress"><div class="progress-bar" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="64" aria-valuenow="0">0/64</div></div>
             <div class="game-area">
-                <div class="stimulus-cards" id="stimulus-cards"></div>
-                <div class="feedback" id="feedback"></div>
-                <div class="stimulus-cards" id="response-card"></div>
+                <div class="stimulus-cards" id="stimulus-cards" aria-label="Cartas de referência"></div>
+                <div class="feedback" id="feedback" aria-live="assertive"></div>
+                <div class="stimulus-cards" id="response-card" aria-label="Carta de resposta"></div>
             </div>
         </div>
 
-        <!-- Tela de Resultados -->
+        <!-- ===================== Resultados ===================== -->
         <div id="results-screen" class="screen">
             <h1>📊 Resultados</h1>
-            
-            <div class="stats" id="results-stats"></div>
+            <div id="validity-badge" style="text-align:center; margin-bottom:12px;"></div>
+            <div id="results-body"></div>
 
-            <div class="instructions">
-                <h3>Interpretação:</h3>
+            <div class="panel">
+                <h3>Interpretação (qualitativa)</h3>
                 <p id="interpretation"></p>
+                <p class="small" style="margin-top:8px;"><strong>Nota:</strong> escores <strong>brutos</strong>; conversão para T-scores normativos exige o instrumento licenciado da PAR. Não diagnóstico.</p>
             </div>
 
-            <div class="export-buttons">
-                <button class="btn btn-small" onclick="app.exportPDF()">📄 Exportar PDF</button>
-                <button class="btn btn-small" onclick="app.exportCSV()">📊 Exportar CSV</button>
-                <button class="btn btn-small" onclick="app.exportJSON()">📝 Exportar JSON</button>
+            <div class="export-buttons btn-row">
+                <button class="btn btn-small" onclick="App.printReport()">🖨️ Imprimir / PDF</button>
+                <button class="btn btn-small" onclick="App.exportTrialCSV()">📊 CSV trial-a-trial</button>
+                <button class="btn btn-small" onclick="App.exportSummaryCSV()">📈 CSV resumo</button>
+                <button class="btn btn-small" onclick="App.exportJSON()">📝 JSON</button>
+                <button class="btn btn-small secondary" onclick="App.exportCodebook()">📚 Codebook</button>
             </div>
+            <button class="btn" onclick="App.newTest()">🔄 Novo teste</button>
+        </div>
 
-            <button class="btn" onclick="location.reload()">🔄 Fazer Novo Teste</button>
+        <!-- ===================== Auto-testes (oculto: ?selftest=1) ===================== -->
+        <div id="selftest-screen" class="screen">
+            <h1>🧪 Auto-testes do algoritmo de pontuação</h1>
+            <div id="selftest-body" class="panel"></div>
+            <button class="btn" onclick="App.showScreen('welcome-screen')">Voltar</button>
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Laudo de impressão (preenchido em runtime; visível só na impressão) -->
+    <div id="print-report"></div>
+
     <script>
-        const app = {
-            stimulusCards: [
-                {color: 'red', shape: 'triangle', number: 1},
-                {color: 'green', shape: 'star', number: 2},
-                {color: 'blue', shape: 'cross', number: 3},
-                {color: 'yellow', shape: 'circle', number: 4}
-            ],
-            currentTrial: 0,
-            totalTrials: 64,
-            currentRule: '',
-            correctStreak: 0,
-            results: [],
-            stats: {
-                totalErrors: 0,
-                perseverativeErrors: 0,
-                nonPerseverativeErrors: 0,
-                completedCategories: 0,
-                trials: []
-            },
-            lastRule: '',
-            responseCard: null,
+    "use strict";
+    /* ==========================================================================================
+       PURE-CORE START
+       Núcleo científico SEM DOM, determinístico e testável (Heaton 1993; Berry & Miles 2024;
+       Miles et al. 2021). Extraído por tools/run-tests.mjs para execução de testes no Node.
+       ========================================================================================== */
 
-            showScreen(screenId) {
-                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-                document.getElementById(screenId).classList.add('active');
-            },
+    // Cartas-estímulo canônicas (Heaton 1993 / Kongs 2000, WCST-64).
+    // Carta 1: 1 triângulo vermelho · Carta 2: 2 estrelas verdes · Carta 3: 3 cruzes amarelas · Carta 4: 4 círculos azuis.
+    const KEY_CARDS = [
+        { color: 'red',    shape: 'triangle', number: 1 },
+        { color: 'green',  shape: 'star',     number: 2 },
+        { color: 'yellow', shape: 'cross',    number: 3 },
+        { color: 'blue',   shape: 'circle',   number: 4 }
+    ];
+    const DIMENSIONS = ['color', 'shape', 'number'];
+    // Ordem canônica de regras, repetida: Cor → Forma → Número → Cor → Forma → Número (Heaton 1993).
+    const RULE_CYCLE = ['color', 'shape', 'number'];
+    const VALUES = {
+        color:  ['red', 'green', 'yellow', 'blue'],
+        shape:  ['triangle', 'star', 'cross', 'circle'],
+        number: [1, 2, 3, 4]
+    };
 
-            showInstructions() {
-                this.showScreen('instructions-screen');
-            },
-
-            startTest() {
-                this.currentTrial = 0;
-                this.correctStreak = 0;
-                this.results = [];
-                this.stats = {
-                    totalErrors: 0,
-                    perseverativeErrors: 0,
-                    nonPerseverativeErrors: 0,
-                    completedCategories: 0,
-                    trials: [],
-                    startTime: new Date()
-                };
-                this.setNewRule();
-                this.showScreen('test-screen');
-                this.renderStimulus();
-                this.generateResponseCard();
-            },
-
-            setNewRule() {
-                const rules = ['color', 'shape', 'number'];
-                let newRule;
-                do {
-                    newRule = rules[Math.floor(Math.random() * rules.length)];
-                } while (newRule === this.currentRule && this.lastRule !== '');
-                
-                this.lastRule = this.currentRule;
-                this.currentRule = newRule;
-            },
-
-            renderStimulus() {
-                const container = document.getElementById('stimulus-cards');
-                container.innerHTML = '';
-                
-                this.stimulusCards.forEach((card, index) => {
-                    const cardEl = this.createCardElement(card, true, index);
-                    container.appendChild(cardEl);
-                });
-            },
-
-            generateResponseCard() {
-                const colors = ['red', 'green', 'blue', 'yellow'];
-                const shapes = ['circle', 'star', 'triangle', 'cross'];
-                const numbers = [1, 2, 3, 4];
-
-                this.responseCard = {
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    shape: shapes[Math.floor(Math.random() * shapes.length)],
-                    number: numbers[Math.floor(Math.random() * numbers.length)]
-                };
-
-                const container = document.getElementById('response-card');
-                container.innerHTML = '';
-                const cardEl = this.createCardElement(this.responseCard, false);
-                container.appendChild(cardEl);
-
-                this.updateProgress();
-            },
-
-            createCardElement(card, isStimulus, index) {
-                const cardEl = document.createElement('div');
-                cardEl.className = `card ${isStimulus ? 'stimulus' : 'response'}`;
-                
-                if (isStimulus) {
-                    cardEl.onclick = () => this.handleCardClick(index);
-                }
-
-                const shapeContainer = document.createElement('div');
-                shapeContainer.className = 'shape-container';
-
-                for (let i = 0; i < card.number; i++) {
-                    const shape = document.createElement('div');
-                    shape.className = `shape ${card.shape} ${card.color}`;
-                    shapeContainer.appendChild(shape);
-                }
-
-                cardEl.appendChild(shapeContainer);
-                return cardEl;
-            },
-
-            handleCardClick(cardIndex) {
-                if (this.currentTrial >= this.totalTrials) return;
-
-                const selectedCard = this.stimulusCards[cardIndex];
-                const isCorrect = this.checkMatch(selectedCard);
-                
-                const trialData = {
-                    trial: this.currentTrial + 1,
-                    rule: this.currentRule,
-                    responseCard: {...this.responseCard},
-                    selectedCard: {...selectedCard},
-                    cardIndex: cardIndex,
-                    correct: isCorrect,
-                    timestamp: new Date(),
-                    correctStreak: this.correctStreak
-                };
-
-                if (isCorrect) {
-                    this.correctStreak++;
-                    this.showFeedback('✓ CORRETO!', true);
-                    
-                    if (this.correctStreak === 10) {
-                        this.stats.completedCategories++;
-                        this.correctStreak = 0;
-                        this.setNewRule();
-                    }
-                } else {
-                    const wasPerseverative = this.isPerseverativeError(selectedCard);
-                    this.stats.totalErrors++;
-                    
-                    if (wasPerseverative) {
-                        this.stats.perseverativeErrors++;
-                        trialData.errorType = 'perseverative';
-                    } else {
-                        this.stats.nonPerseverativeErrors++;
-                        trialData.errorType = 'non-perseverative';
-                    }
-                    
-                    this.correctStreak = 0;
-                    this.showFeedback('✗ INCORRETO', false);
-                }
-
-                this.stats.trials.push(trialData);
-                this.currentTrial++;
-
-                setTimeout(() => {
-                    if (this.currentTrial < this.totalTrials) {
-                        this.generateResponseCard();
-                        document.getElementById('feedback').textContent = '';
-                        document.getElementById('feedback').className = 'feedback';
-                    } else {
-                        this.showResults();
-                    }
-                }, 1200);
-            },
-
-            checkMatch(selectedCard) {
-                return selectedCard[this.currentRule] === this.responseCard[this.currentRule];
-            },
-
-            isPerseverativeError(selectedCard) {
-                if (!this.lastRule) return false;
-                return selectedCard[this.lastRule] === this.responseCard[this.lastRule];
-            },
-
-            showFeedback(message, isCorrect) {
-                const feedback = document.getElementById('feedback');
-                feedback.textContent = message;
-                feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
-            },
-
-            updateProgress() {
-                const progressBar = document.getElementById('progress-bar');
-                const percentage = (this.currentTrial / this.totalTrials) * 100;
-                progressBar.style.width = `${percentage}%`;
-                progressBar.textContent = `${this.currentTrial}/${this.totalTrials}`;
-            },
-
-            showResults() {
-                this.stats.endTime = new Date();
-                this.stats.duration = Math.round((this.stats.endTime - this.stats.startTime) / 1000);
-                
-                const statsContainer = document.getElementById('results-stats');
-                const errorRate = ((this.stats.totalErrors / this.totalTrials) * 100).toFixed(1);
-                const persRate = this.stats.totalErrors > 0 ? 
-                    ((this.stats.perseverativeErrors / this.stats.totalErrors) * 100).toFixed(1) : 0;
-
-                statsContainer.innerHTML = `
-                    <div class="stat-item">
-                        <div class="stat-label">Total de Tentativas</div>
-                        <div class="stat-value">${this.totalTrials}</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-label">Erros Totais</div>
-                        <div class="stat-value">${this.stats.totalErrors}</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-label">Taxa de Erro</div>
-                        <div class="stat-value">${errorRate}%</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-label">Erros Perseverativos</div>
-                        <div class="stat-value">${this.stats.perseverativeErrors}</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-label">% Perseverativo</div>
-                        <div class="stat-value">${persRate}%</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-label">Categorias Completadas</div>
-                        <div class="stat-value">${this.stats.completedCategories}</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-label">Tempo Total</div>
-                        <div class="stat-value">${Math.floor(this.stats.duration / 60)}:${(this.stats.duration % 60).toString().padStart(2, '0')}</div>
-                    </div>
-                `;
-
-                const interpretation = document.getElementById('interpretation');
-                let message = '';
-                
-                if (this.stats.completedCategories >= 5) {
-                    message = '🌟 <strong>Excelente!</strong> Desempenho superior em flexibilidade cognitiva.';
-                } else if (this.stats.completedCategories >= 3) {
-                    message = '👍 <strong>Bom desempenho!</strong> Capacidade adequada de mudança de estratégia.';
-                } else if (persRate > 50) {
-                    message = '⚠️ <strong>Atenção:</strong> Alto índice de erros perseverativos. Pode indicar dificuldade em mudar estratégias.';
-                } else {
-                    message = '📊 Desempenho dentro da média. Considere discutir os resultados com um profissional.';
-                }
-                
-                interpretation.innerHTML = message;
-                this.showScreen('results-screen');
-            },
-
-            exportPDF() {
-                const { jsPDF } = window.jspdf;
-                const doc = new jsPDF();
-
-                doc.setFontSize(20);
-                doc.text('WCST-64 - Resultados', 20, 20);
-                
-                doc.setFontSize(12);
-                doc.text(`Data: ${this.stats.endTime.toLocaleDateString('pt-BR')}`, 20, 35);
-                doc.text(`Hora: ${this.stats.endTime.toLocaleTimeString('pt-BR')}`, 20, 42);
-                doc.text(`Duração: ${Math.floor(this.stats.duration / 60)}min ${this.stats.duration % 60}s`, 20, 49);
-                
-                doc.setFontSize(14);
-                doc.text('Resumo:', 20, 65);
-                
-                doc.setFontSize(11);
-                const errorRate = ((this.stats.totalErrors / this.totalTrials) * 100).toFixed(1);
-                const persRate = this.stats.totalErrors > 0 ? 
-                    ((this.stats.perseverativeErrors / this.stats.totalErrors) * 100).toFixed(1) : 0;
-
-                doc.text(`Total de Tentativas: ${this.totalTrials}`, 20, 78);
-                doc.text(`Erros Totais: ${this.stats.totalErrors} (${errorRate}%)`, 20, 85);
-                doc.text(`Erros Perseverativos: ${this.stats.perseverativeErrors} (${persRate}%)`, 20, 92);
-                doc.text(`Erros Não-Perseverativos: ${this.stats.nonPerseverativeErrors}`, 20, 99);
-                doc.text(`Categorias Completadas: ${this.stats.completedCategories}`, 20, 106);
-
-                doc.save('wcst-64-resultado.pdf');
-            },
-
-            exportCSV() {
-                let csv = 'Tentativa,Regra,Cor_Resposta,Forma_Resposta,Numero_Resposta,Carta_Selecionada,Correto,Tipo_Erro,Timestamp\n';
-                
-                this.stats.trials.forEach(trial => {
-                    csv += `${trial.trial},${trial.rule},${trial.responseCard.color},${trial.responseCard.shape},${trial.responseCard.number},${trial.cardIndex},${trial.correct},${trial.errorType || 'N/A'},${trial.timestamp.toISOString()}\n`;
-                });
-
-                const blob = new Blob([csv], { type: 'text/csv' });
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'wcst-64-dados.csv';
-                a.click();
-            },
-
-            exportJSON() {
-                const data = {
-                    testInfo: {
-                        name: 'WCST-64',
-                        version: '1.0',
-                        date: this.stats.endTime.toISOString()
-                    },
-                    summary: {
-                        totalTrials: this.totalTrials,
-                        totalErrors: this.stats.totalErrors,
-                        perseverativeErrors: this.stats.perseverativeErrors,
-                        nonPerseverativeErrors: this.stats.nonPerseverativeErrors,
-                        completedCategories: this.stats.completedCategories,
-                        durationSeconds: this.stats.duration
-                    },
-                    trials: this.stats.trials
-                };
-
-                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'wcst-64-completo.json';
-                a.click();
-            }
+    // mulberry32 — PRNG determinístico de 32 bits. Mesmo seed ⇒ mesma sequência ⇒ mesmo baralho.
+    function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+            a |= 0; a = (a + 0x6D2B79F5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
-    </script>
+    }
+
+    // Cada valor de uma dimensão pertence a exatamente uma carta-estímulo (valores únicos por dimensão).
+    function keyIndexForValue(dim, value) { return KEY_CARDS.findIndex(k => k[dim] === value); }
+    // Carta-estímulo correta sob `rule` para uma carta-resposta: aquela cujo valor em `rule` coincide.
+    function correctKeyIndex(card, rule) { return keyIndexForValue(rule, card[rule]); }
+    // Nº de dimensões em que `card` casa com a carta-estímulo `ki`.
+    function matchCountWithKey(card, ki) { return DIMENSIONS.reduce((n, d) => n + (card[d] === KEY_CARDS[ki][d] ? 1 : 0), 0); }
+    // AMBIGUIDADE (Heaton): carta é AMBÍGUA sob `rule` se casa com a estímulo CORRETA em >1 dimensão
+    // (não se distingue se ordenou pela regra correta ou por outra dimensão coincidente).
+    function isAmbiguous(card, rule) { return matchCountWithKey(card, correctKeyIndex(card, rule)) > 1; }
+
+    // ---------------------------------------------------------------------------------------
+    // buildDeck(config) — sequência controlada e semeada (NÃO puramente aleatória, requisito #3).
+    // Restrições documentadas:
+    //  · Reprodutível (mulberry32).
+    //  · Cada carta casa com exatamente uma estímulo por dimensão (garantido pelos conjuntos de valores).
+    //  · Excluímos cartas "perfeitas" (idênticas a uma estímulo nas 3 dimensões): ambiguidade máxima,
+    //    baixa informação.
+    //  · Proporção-alvo de AMBÍGUAS (sob a regra ativa) ≈ ambiguousProportion (default 0.5), com
+    //    anti-clusterização (sem corridas longas do mesmo tipo).
+    //  · A 1ª carta de cada bloco de regra (cronograma canônico) é INAMBÍGUA, para ancorar a pontuação
+    //    logo após cada (esperada) troca de regra.
+    //
+    // OBS.: as trocas reais dependem do desempenho; o gerador otimiza contra o cronograma canônico
+    // (regra muda a cada `categoryCriterion` cartas). A ambiguidade é, ao final, pontuada DINAMICAMENTE
+    // em scoreSession() contra a regra realizada — sempre correta, independentemente de quando as trocas
+    // de fato ocorrem.
+    function buildDeck(config) {
+        const cfg = Object.assign({ seed: 12345, numCards: 64, categoryCriterion: 10, ambiguousProportion: 0.5 }, config || {});
+        const rnd = mulberry32(cfg.seed);
+        const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+        const deck = [];
+        let consecAmbig = 0, consecUnambig = 0, ambigCount = 0;
+
+        for (let t = 0; t < cfg.numCards; t++) {
+            const rule = RULE_CYCLE[Math.floor(t / cfg.categoryCriterion) % RULE_CYCLE.length];
+            const atBlockStart = (t % cfg.categoryCriterion === 0);
+            let wantAmbiguous;
+            if (atBlockStart) {
+                wantAmbiguous = false; // âncora inambígua logo após cada troca (cronograma canônico)
+            } else {
+                let p = cfg.ambiguousProportion + (cfg.ambiguousProportion - ambigCount / t); // empurra para a proporção-alvo
+                if (consecUnambig >= 3) p = 1;   // muitas inambíguas seguidas → força ambígua
+                if (consecAmbig   >= 2) p = 0;    // limita corrida de ambíguas a 2 → força inambígua
+                wantAmbiguous = rnd() < Math.max(0, Math.min(1, p));
+            }
+            const card = makeCard(rule, wantAmbiguous, pick, rnd);
+            deck.push(card);
+            if (isAmbiguous(card, rule)) { ambigCount++; consecAmbig++; consecUnambig = 0; }
+            else { consecUnambig++; consecAmbig = 0; }
+        }
+        return deck;
+    }
+
+    // Constrói uma carta ambígua/inambígua sob `rule`.
+    function makeCard(rule, wantAmbiguous, pick, rnd) {
+        const k = Math.floor(rnd() * 4);             // índice da estímulo correta sob `rule`
+        const card = {};
+        card[rule] = KEY_CARDS[k][rule];             // garante que a estímulo correta sob `rule` é k
+        const others = DIMENSIONS.filter(d => d !== rule);
+        if (wantAmbiguous) {
+            // EXATAMENTE uma outra dimensão também aponta para k (⇒ casa com a correta em 2 dims ⇒ ambígua);
+            // a outra aponta para uma estímulo DIFERENTE (evita a carta perfeita de 3 coincidências).
+            const matchDim = others[Math.floor(rnd() * 2)];
+            const nonMatchDim = others.find(d => d !== matchDim);
+            card[matchDim] = KEY_CARDS[k][matchDim];
+            card[nonMatchDim] = pick(VALUES[nonMatchDim].filter(v => keyIndexForValue(nonMatchDim, v) !== k));
+        } else {
+            // Ambas as outras dimensões apontam para estímulo ≠ k ⇒ casa com a correta só em `rule` ⇒ inambígua.
+            for (const d of others) card[d] = pick(VALUES[d].filter(v => keyIndexForValue(d, v) !== k));
+        }
+        return card;
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Estado de regra (compartilhado pelo motor de trials ao vivo e pelos testes).
+    function initRuleState() { return { ruleIndex: 0, runCorrect: 0, categoriesCompleted: 0 }; }
+    function activeRuleOf(state) { return RULE_CYCLE[state.ruleIndex % RULE_CYCLE.length]; }
+    function advanceRuleState(state, correct, cfg) {
+        // Aplica uma resposta ao estado: completa categoria após `categoryCriterion` acertos consecutivos.
+        if (correct) {
+            state.runCorrect++;
+            if (state.runCorrect >= cfg.categoryCriterion) {
+                state.categoriesCompleted++; state.runCorrect = 0; state.ruleIndex++;
+            }
+        } else {
+            state.runCorrect = 0;
+        }
+    }
+
+    // Constrói trials a partir de passos {card, chosenKeyIndex} (mesma lógica do motor ao vivo). Usado em testes.
+    function buildTrials(steps, config) {
+        const cfg = Object.assign({ categoryCriterion: 10 }, config || {});
+        const state = initRuleState();
+        const trials = [];
+        for (const step of steps) {
+            const rule = activeRuleOf(state);
+            const ck = correctKeyIndex(step.card, rule);
+            const correct = step.chosenKeyIndex === ck;
+            trials.push({
+                responseCard: step.card, chosenKeyIndex: step.chosenKeyIndex, activeRule: rule,
+                correct, rt_ms: (step.rt_ms == null ? 1000 : step.rt_ms),
+                timestamp_iso: (step.ts == null ? '1970-01-01T00:00:00.000Z' : step.ts)
+            });
+            advanceRuleState(state, correct, cfg);
+        }
+        return trials;
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // scoreSession(trials, config) — PURA. Anota cada trial e devolve todas as variáveis.
+    //
+    // Implementa a pontuação de Heaton (1993) com o procedimento resposta-a-resposta de
+    // Berry & Miles (2024) e reporta Perseverative Responses (PR) e Perseverative Errors (PE)
+    // SEPARADAMENTE (Miles et al., 2021).
+    //
+    // PRINCÍPIO PERSEVERADO (ptp):
+    //  (a) 1ª categoria: estabelecido após a PRIMEIRA resposta inambígua incorreta — ptp = a
+    //      dimensão a que essa resposta correspondeu (a estabelecedora NÃO é perseverativa, pois
+    //      ainda não havia ptp vigente).
+    //  (b) Após completar uma categoria (criterion acertos): a regra correta anterior vira o ptp.
+    //  (c) Dentro de uma categoria: o ptp muda após 3 erros inambíguos consecutivos numa NOVA
+    //      dimensão; o novo ptp vigora a partir do 2º desses erros (2º e 3º são os primeiros PR
+    //      do novo ptp; o 1º não é perseverativo).
+    //
+    // PR = resposta (correta ou incorreta) que casa com o ptp vigente:
+    //  · inambígua que casa com o ptp → perseverativa;
+    //  · ambígua → SANDWICH RULE: perseverativa só se ensanduichada entre duas respostas inambíguas
+    //    perseverativas (anterior e posterior) e casando com o ptp vigente.
+    // PE = PR incorreta. NPE = erros − PE.
+    function scoreSession(trials, config) {
+        const cfg = Object.assign({ categoryCriterion: 10, shiftWindow: 3, rtFloorMs: 200, researchMode: false }, config || {});
+        const N = trials.length;
+        const ann = trials.map(t => Object.assign({}, t));
+
+        let runCorrect = 0;                 // acertos consecutivos (completa categoria em `criterion`)
+        let categoriesCompleted = 0;
+        let trialsToFirstCategory = null;
+        let categoryAttempt = 0;            // índice da tentativa de categoria atual (para Learning-to-Learn)
+        let ptp = null;                     // princípio perseverado vigente (dimensão)
+        // rastreio de uma NOVA perseveração emergente (regra dos 3 erros inambíguos consecutivos):
+        let newDim = null, newDimRun = 0, newDimIdx = [];
+
+        for (let i = 0; i < N; i++) {
+            const tr = ann[i];
+            const rule = tr.activeRule;
+            const ck = correctKeyIndex(tr.responseCard, rule);
+            tr.correctKeyIndex = ck;
+            tr.ambiguous = isAmbiguous(tr.responseCard, rule);
+            tr.correct = (tr.chosenKeyIndex === ck);                 // recomputa do dado (robustez)
+            // Dimensões em que a carta-resposta casa com a estímulo ESCOLHIDA.
+            tr.chosenDims = DIMENSIONS.filter(d => tr.responseCard[d] === KEY_CARDS[tr.chosenKeyIndex][d]);
+            // "Casa com o ptp": ordenou de forma consistente com a dimensão do ptp.
+            tr.matchesPtp = ptp ? (tr.responseCard[ptp] === KEY_CARDS[tr.chosenKeyIndex][ptp]) : false;
+            tr.ptp = ptp;                                            // ptp vigente NESTE trial
+            tr.categoryAttempt = categoryAttempt;
+            // Indicador de dimensão única (erro inambíguo que aponta para exatamente uma dimensão).
+            const indicatorDim = (!tr.correct && !tr.ambiguous && tr.chosenDims.length === 1) ? tr.chosenDims[0] : null;
+
+            // ---- PR (caminho direto) para respostas INAMBÍGUAS; ambíguas resolvidas depois (sandwich) ----
+            // (estabelecedora da 1ª categoria não conta: matchesPtp=false porque ptp ainda é null aqui)
+            tr.perseverativeResponse = (ptp && !tr.ambiguous && tr.matchesPtp) ? true : false;
+
+            // ---- (c) Mudança de ptp DENTRO da categoria: 3 erros inambíguos consecutivos em nova dimensão ----
+            if (ptp && indicatorDim && indicatorDim !== ptp) {
+                if (indicatorDim === newDim) { newDimRun++; newDimIdx.push(i); }
+                else { newDim = indicatorDim; newDimRun = 1; newDimIdx = [i]; }
+                if (newDimRun === 3) {
+                    ptp = newDim;                                    // novo ptp vigente a partir do 2º erro
+                    ann[newDimIdx[1]].perseverativeResponse = true;  // 2º erro: 1º PR do novo ptp
+                    ann[newDimIdx[2]].perseverativeResponse = true;  // 3º erro: PR
+                    ann[newDimIdx[1]].ptp = newDim; ann[newDimIdx[2]].ptp = newDim; ann[i].matchesPtp = true;
+                    newDim = null; newDimRun = 0; newDimIdx = [];
+                }
+            } else if (ptp) {
+                // Qualquer resposta que não seja erro inambíguo numa nova dimensão quebra a corrida.
+                newDim = null; newDimRun = 0; newDimIdx = [];
+            }
+
+            // ---- (a) Estabelecimento do ptp na 1ª categoria (somente enquanto ptp===null) ----
+            if (ptp === null && indicatorDim) { ptp = indicatorDim; }
+
+            // ---- Contabilidade de categoria / streak ----
+            if (tr.correct) {
+                runCorrect++;
+                if (runCorrect >= cfg.categoryCriterion) {
+                    categoriesCompleted++;
+                    if (trialsToFirstCategory === null) trialsToFirstCategory = i + 1;
+                    runCorrect = 0;
+                    // (b) regra recém-completada vira o ptp da próxima categoria
+                    ptp = rule;
+                    newDim = null; newDimRun = 0; newDimIdx = [];
+                    categoryAttempt++;                               // próximos trials = nova tentativa
+                }
+            } else {
+                runCorrect = 0;
+            }
+            tr.runCorrect = runCorrect;                              // acertos consecutivos APÓS este trial
+        }
+
+        // ---- Pass 2: SANDWICH RULE para respostas ambíguas ----
+        for (let i = 0; i < N; i++) {
+            const tr = ann[i];
+            if (!tr.ambiguous || !tr.ptp || !tr.matchesPtp) continue;     // só candidatas que casam com ptp
+            // vizinhos inambíguos mais próximos (pulando ambíguas)
+            let p = i - 1; while (p >= 0 && ann[p].ambiguous) p--;
+            let n = i + 1; while (n < N && ann[n].ambiguous) n++;
+            const prev = (p >= 0) ? ann[p] : null;
+            const next = (n < N) ? ann[n] : null;
+            if (prev && next && prev.perseverativeResponse && next.perseverativeResponse
+                && prev.ptp === tr.ptp && next.ptp === tr.ptp) {
+                tr.perseverativeResponse = true;                          // ensanduichada entre duas PR inambíguas
+            }
+        }
+
+        // PE / NPE e tipo de erro por trial
+        for (const tr of ann) {
+            tr.perseverativeError = (tr.perseverativeResponse && !tr.correct);
+            if (tr.correct) tr.errorType = 'none';
+            else if (tr.perseverativeError) tr.errorType = 'perseverative';
+            else {
+                // Decomposição (Barceló & Knight, 2002) — refinada apenas no modo pesquisa.
+                tr.errorType = cfg.researchMode
+                    ? (tr.chosenDims.length === 1 ? 'nonperseverative_efficient' : 'nonperseverative_random')
+                    : 'nonperseverative';
+            }
+        }
+
+        const summary = computeAggregates(ann, cfg);
+        return { trials: ann, summary };
+    }
+
+    // ---------------------------------------------------------------------------------------
+    function median(arr) {
+        if (!arr.length) return null;
+        const s = arr.slice().sort((a, b) => a - b), m = Math.floor(s.length / 2);
+        return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+    }
+    function mean(arr) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null; }
+    function pct(n, d) { return d ? +( (n / d) * 100 ).toFixed(1) : 0; }
+
+    // Agrega o conjunto canônico de variáveis (Heaton) + cronométricas + flags de qualidade.
+    function computeAggregates(ann, cfg) {
+        const N = ann.length;
+        const totalCorrect = ann.filter(t => t.correct).length;
+        const totalErrors = N - totalCorrect;
+        const PR = ann.filter(t => t.perseverativeResponse).length;
+        const PE = ann.filter(t => t.perseverativeError).length;
+        const NPE = totalErrors - PE;
+
+        // Conceptual Level Responses: respostas em séries de ≥3 acertos consecutivos.
+        let clr = 0, run = 0;
+        for (const t of ann) {
+            if (t.correct) run++;
+            else { if (run >= 3) clr += run; run = 0; }
+        }
+        if (run >= 3) clr += run;
+
+        // Categorias completadas, trials até a 1ª categoria, FMS, e segmentação por tentativa.
+        let r = 0, categoriesCompleted = 0, trialsToFirstCategory = null, fms = 0;
+        const segErrors = []; const segTotals = []; let segErr = 0, segTot = 0;
+        for (let i = 0; i < N; i++) {
+            const t = ann[i]; segTot++;
+            if (!t.correct) segErr++;
+            if (t.correct) {
+                r++;
+                if (r >= cfg.categoryCriterion) {
+                    categoriesCompleted++;
+                    if (trialsToFirstCategory === null) trialsToFirstCategory = i + 1;
+                    r = 0;
+                    segErrors.push(segErr); segTotals.push(segTot); segErr = 0; segTot = 0; // tentativa completada
+                }
+            } else {
+                if (r >= 5) fms++;          // ≥5 acertos consecutivos seguidos de erro, antes de completar (10)
+                r = 0;
+            }
+        }
+
+        // Learning to Learn: variação média na taxa de erros entre categorias COMPLETADAS sucessivas.
+        // Só computável com ≥3 categorias completadas (Heaton); caso contrário, null ("não computável").
+        let learningToLearn = null;
+        if (segTotals.length >= 3) {
+            const rates = segErrors.map((e, i) => e / segTotals[i]);   // taxa de erro por categoria
+            const diffs = [];
+            for (let i = 1; i < rates.length; i++) diffs.push(rates[i] - rates[i - 1]);
+            learningToLearn = +( (mean(diffs)) * 100 ).toFixed(2);     // <0 = melhora (aprendizado)
+        }
+
+        // ---- Cronométricas ----
+        const rtAll = ann.map(t => t.rt_ms);
+        const rtCorrect = ann.filter(t => t.correct).map(t => t.rt_ms);
+        const rtError = ann.filter(t => !t.correct).map(t => t.rt_ms);
+        // janelas pós-shift: primeiros `shiftWindow` trials de cada tentativa de categoria.
+        const postShift = [], steady = [];
+        let pos = 0, lastAttempt = ann.length ? ann[0].categoryAttempt : 0;
+        for (const t of ann) {
+            if (t.categoryAttempt !== lastAttempt) { pos = 0; lastAttempt = t.categoryAttempt; }
+            (pos < cfg.shiftWindow ? postShift : steady).push(t.rt_ms);
+            pos++;
+        }
+        // post-error slowing: RT após erro vs RT após acerto (feedback prévio).
+        const afterError = [], afterCorrect = [];
+        for (let i = 1; i < N; i++) (ann[i - 1].correct ? afterCorrect : afterError).push(ann[i].rt_ms);
+        const meanPost = mean(postShift), meanSteady = mean(steady);
+        const meanAfterErr = mean(afterError), meanAfterCorr = mean(afterCorrect);
+
+        // ---- Flags de qualidade de dados ----
+        const fastRtTrials = ann.filter(t => t.rt_ms < cfg.rtFloorMs).length;
+        const counts = [0, 0, 0, 0];
+        for (const t of ann) counts[t.chosenKeyIndex]++;
+        const cMean = mean(counts), cSd = Math.sqrt(mean(counts.map(c => (c - cMean) ** 2)));
+        const categoryOveruse = counts.some(c => c > cMean + 3 * cSd); // resposta haphazard (Steinke & Kopp, 2020)
+        const fastRtFlag = fastRtTrials >= Math.max(5, Math.ceil(0.1 * N));
+        const potentiallyInvalid = fastRtFlag || categoryOveruse;
+
+        const out = {
+            trialsAdministered: N,
+            totalCorrect, correctPct: pct(totalCorrect, N),
+            totalErrors, errorPct: pct(totalErrors, N),
+            conceptualLevelResponses: clr, conceptualLevelPct: pct(clr, N),
+            categoriesCompleted,
+            trialsToCompleteFirstCategory: trialsToFirstCategory,
+            perseverativeResponses: PR, perseverativeResponsesPct: pct(PR, N),
+            perseverativeErrors: PE, perseverativeErrorsPct: pct(PE, N),
+            nonperseverativeErrors: NPE, nonperseverativeErrorsPct: pct(NPE, N),
+            failureToMaintainSet: fms,
+            learningToLearn,            // null = não computável (<3 categorias)
+            rtMedianMs: median(rtAll),
+            rtMedianCorrectMs: median(rtCorrect),
+            rtMedianErrorMs: median(rtError),
+            shiftCostMs: (meanPost != null && meanSteady != null) ? +(meanPost - meanSteady).toFixed(1) : null,
+            rtMeanPostShiftMs: meanPost != null ? +meanPost.toFixed(1) : null,
+            rtMeanSteadyMs: meanSteady != null ? +meanSteady.toFixed(1) : null,
+            postErrorSlowingMs: (meanAfterErr != null && meanAfterCorr != null) ? +(meanAfterErr - meanAfterCorr).toFixed(1) : null,
+            rtAfterNegativeFeedbackMs: meanAfterErr != null ? +meanAfterErr.toFixed(1) : null,
+            // Qualidade
+            fastRtTrials, categoryUseCounts: counts, categoryOveruse, fastRtFlag, potentiallyInvalid
+        };
+
+        // ---- Pesquisa (apenas se ligado): decomposição de erros à la Barceló & Knight (2002) ----
+        if (cfg.researchMode) {
+            const eff = ann.filter(t => t.errorType === 'nonperseverative_efficient').length;
+            const rand = ann.filter(t => t.errorType === 'nonperseverative_random').length;
+            out.research = {
+                errorDecomposition: { perseverative: PE, efficient: eff, random: rand },
+                note: 'Heurística: NPE com indicador de dimensão única = "efficient/exploratory"; sem dimensão única = "random".'
+            };
+        }
+        return out;
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Testes unitários do escore. Cenários CONSTRUÍDOS com valores esperados conhecidos por
+    // construção (Heaton 1993 / Berry-Miles 2024). Executáveis no navegador (?selftest=1) e no
+    // Node (tools/run-tests.mjs), usando exatamente o mesmo código do PURE-CORE.
+    function runUnitTests() {
+        const results = [];
+        const T = (name, fn) => { try { fn(); results.push({ name, pass: true, detail: 'OK' }); }
+            catch (e) { results.push({ name, pass: false, detail: e.message }); } };
+        const eq = (a, b, msg) => { if (a !== b) throw new Error((msg || '') + ` esperado=${b} obtido=${a}`); };
+
+        // Carta INAMBÍGUA sob `rule`, estímulo correta = k; outras dims apontam para (k+1) e (k+2).
+        const cardUnambig = (rule, k) => {
+            const c = {}; c[rule] = KEY_CARDS[k][rule];
+            const o = DIMENSIONS.filter(d => d !== rule);
+            c[o[0]] = KEY_CARDS[(k + 1) % 4][o[0]];
+            c[o[1]] = KEY_CARDS[(k + 2) % 4][o[1]];
+            return c;
+        };
+        // Carta AMBÍGUA sob 'shape' que casa com a estímulo Sk em shape+color (ordenar por cor cai na correta).
+        const cardAmbigShapeColor = (Sk) => ({ shape: KEY_CARDS[Sk].shape, color: KEY_CARDS[Sk].color, number: KEY_CARDS[(Sk + 1) % 4].number });
+        const cfg = { categoryCriterion: 10, shiftWindow: 3, rtFloorMs: 200, researchMode: true };
+        // 10 acertos por COR (estímulo correta = k), participante escolhe k.
+        const tenColorCorrect = () => { const s = []; for (let k = 0; k < 10; k++) s.push({ card: cardUnambig('color', k % 4), chosenKeyIndex: k % 4 }); return s; };
+
+        // Teste 1 — categoria, CLR, trials-to-1ª-categoria.
+        T('1. 10 acertos: 1 categoria, CLR=10, trials1ªcat=10, erros=0', () => {
+            const { summary } = scoreSession(buildTrials(tenColorCorrect(), cfg), cfg);
+            eq(summary.categoriesCompleted, 1, 'categorias'); eq(summary.totalCorrect, 10, 'corretos');
+            eq(summary.totalErrors, 0, 'erros'); eq(summary.conceptualLevelResponses, 10, 'CLR');
+            eq(summary.trialsToCompleteFirstCategory, 10, 'trials1ªcat');
+            eq(summary.perseverativeResponses, 0, 'PR'); eq(summary.perseverativeErrors, 0, 'PE');
+        });
+
+        // Teste 2 — perseveração clássica após shift (ptp = regra anterior = cor).
+        T('2. Pós-shift, 5 erros por cor: PR=5, PE=5, NPE=0', () => {
+            const steps = tenColorCorrect();                       // completa cor → regra vira shape, ptp=cor
+            for (let i = 0; i < 5; i++) { const Sk = i % 4; steps.push({ card: cardUnambig('shape', Sk), chosenKeyIndex: (Sk + 1) % 4 }); }
+            const { summary } = scoreSession(buildTrials(steps, cfg), cfg);
+            eq(summary.perseverativeResponses, 5, 'PR'); eq(summary.perseverativeErrors, 5, 'PE');
+            eq(summary.nonperseverativeErrors, 0, 'NPE'); eq(summary.categoriesCompleted, 1, 'cat');
+        });
+
+        // Teste 3 — erros não-perseverativos (1ª categoria).
+        T('3. 1ª cat: erro por forma (estabelece ptp) + erro por número = NPE, PR=0', () => {
+            const steps = [
+                { card: cardUnambig('color', 0), chosenKeyIndex: 1 },  // erro inambíguo (forma) → estabelece ptp=shape; não PR
+                { card: cardUnambig('color', 0), chosenKeyIndex: 2 },  // erro inambíguo (número) ≠ ptp → NPE
+                { card: cardUnambig('color', 0), chosenKeyIndex: 0 }   // acerto → reseta
+            ];
+            const { summary } = scoreSession(buildTrials(steps, cfg), cfg);
+            eq(summary.perseverativeResponses, 0, 'PR'); eq(summary.perseverativeErrors, 0, 'PE');
+            eq(summary.totalErrors, 2, 'erros'); eq(summary.nonperseverativeErrors, 2, 'NPE');
+        });
+
+        // Teste 4 — mudança de ptp dentro da categoria (3 erros inambíguos consecutivos em nova dimensão).
+        T('4. Pós-shift, 4 erros por número: PR=3 (2º,3º,4º), PE=3, NPE=1', () => {
+            const steps = tenColorCorrect();                       // ptp=cor; regra=shape
+            for (let i = 0; i < 4; i++) { const Sk = 0; steps.push({ card: cardUnambig('shape', Sk), chosenKeyIndex: (Sk + 2) % 4 }); } // ordena por número
+            const { trials, summary } = scoreSession(buildTrials(steps, cfg), cfg);
+            eq(summary.perseverativeResponses, 3, 'PR'); eq(summary.perseverativeErrors, 3, 'PE');
+            eq(summary.nonperseverativeErrors, 1, 'NPE');
+            eq(trials[10].perseverativeResponse, false, '1º da nova dim não é PR');
+            eq(trials[11].perseverativeResponse, true, '2º da nova dim é PR');
+        });
+
+        // Teste 5 — sandwich rule (ambígua entre duas inambíguas perseverativas).
+        T('5. Sandwich: ambígua ensanduichada entre 2 PR inambíguas é PR', () => {
+            const steps = tenColorCorrect();                       // ptp=cor; regra=shape
+            steps.push({ card: cardUnambig('shape', 0), chosenKeyIndex: 1 });   // A: erro por cor → PR
+            steps.push({ card: cardAmbigShapeColor(0), chosenKeyIndex: 0 });    // B: ambígua, ordena por cor (cai na correta) → candidata
+            steps.push({ card: cardUnambig('shape', 0), chosenKeyIndex: 1 });   // C: erro por cor → PR
+            const { trials } = scoreSession(buildTrials(steps, cfg), cfg);
+            eq(trials[10].perseverativeResponse, true, 'A é PR');
+            eq(trials[11].perseverativeResponse, true, 'B (ambígua) é PR por sandwich');
+            eq(trials[11].correct, true, 'B é correta');
+            eq(trials[11].perseverativeError, false, 'B é PR mas não PE (é correta)');
+            eq(trials[12].perseverativeResponse, true, 'C é PR');
+        });
+
+        // Teste 6 — Failure to Maintain Set.
+        T('6. 5 acertos + 1 erro: FMS=1', () => {
+            const steps = [];
+            for (let k = 0; k < 5; k++) steps.push({ card: cardUnambig('color', k % 4), chosenKeyIndex: k % 4 });
+            steps.push({ card: cardUnambig('color', 0), chosenKeyIndex: 1 });   // erro após 5 acertos
+            const { summary } = scoreSession(buildTrials(steps, cfg), cfg);
+            eq(summary.failureToMaintainSet, 1, 'FMS'); eq(summary.categoriesCompleted, 0, 'cat');
+        });
+
+        // Teste 7 — reprodutibilidade do baralho (mesmo seed ⇒ mesmas cartas).
+        T('7. buildDeck determinístico (mesmo seed ⇒ baralho idêntico)', () => {
+            const a = buildDeck({ seed: 999, numCards: 64 }), b = buildDeck({ seed: 999, numCards: 64 });
+            eq(JSON.stringify(a), JSON.stringify(b), 'baralhos idênticos');
+            eq(a.length, 64, 'tamanho');
+            const c = buildDeck({ seed: 1000, numCards: 64 });
+            if (JSON.stringify(a) === JSON.stringify(c)) throw new Error('seeds diferentes deram baralho igual');
+        });
+
+        // Teste 8 — âncora inambígua após cada bloco + proporção aproximada de ambíguas.
+        T('8. baralho: 1ª carta de cada bloco inambígua; ~50% ambíguas', () => {
+            const deck = buildDeck({ seed: 12345, numCards: 64, categoryCriterion: 10, ambiguousProportion: 0.5 });
+            const ruleAt = (t) => RULE_CYCLE[Math.floor(t / 10) % 3];
+            for (let t = 0; t < 64; t += 10) eq(isAmbiguous(deck[t], ruleAt(t)), false, `bloco@${t} âncora inambígua`);
+            let amb = 0; for (let t = 0; t < 64; t++) if (isAmbiguous(deck[t], ruleAt(t))) amb++;
+            const frac = amb / 64;
+            if (frac < 0.35 || frac > 0.65) throw new Error('proporção de ambíguas fora de [0.35,0.65]: ' + frac);
+        });
+
+        return results;
+    }
+
+    /* ==========================================================================================
+       PURE-CORE END
+       ========================================================================================== */
+
+    /* ==========================================================================================
+       App — camada de UI/motor (DOM). Usa o PURE-CORE acima. Mantém arquitetura de arquivo único.
+       ========================================================================================== */
+    const APP_VERSION = '2.0.0';
+    const LS_CONFIG = 'wcst64_config', LS_SESSION = 'wcst64_session';
+
+    const App = {
+        config: { sessionId: 'NA', seed: 12345, numCards: 64, categoryCriterion: 10, ambiguousProportion: 0.5, researchMode: false, shiftWindow: 3, rtFloorMs: 200 },
+        state: null,
+        lastScored: null,
+
+        init() {
+            const q = new URLSearchParams(location.search);
+            // Config persistida (não sobrescreve dados; só preferências do examinador).
+            try { const saved = JSON.parse(localStorage.getItem(LS_CONFIG) || 'null'); if (saved) Object.assign(this.config, saved); } catch (e) {}
+            // Parâmetros por URL (rastreáveis): ?seed=&n=&criterion=&research=1&id=&ambig=
+            if (q.has('seed')) this.config.seed = parseInt(q.get('seed'), 10) || this.config.seed;
+            if (q.has('n')) this.config.numCards = parseInt(q.get('n'), 10) || this.config.numCards;
+            if (q.has('criterion')) this.config.categoryCriterion = parseInt(q.get('criterion'), 10) || this.config.categoryCriterion;
+            if (q.has('ambig')) this.config.ambiguousProportion = parseFloat(q.get('ambig'));
+            if (q.has('research')) this.config.researchMode = q.get('research') === '1' || q.get('research') === 'true';
+            if (q.has('id')) this.config.sessionId = q.get('id');
+
+            // Expor o núcleo e o App para depuração/integração (sem enviar nada à rede).
+            window.WCST = { mulberry32, buildDeck, scoreSession, buildTrials, runUnitTests, KEY_CARDS };
+            window.App = this;
+
+            if (q.has('selftest')) { this.renderSelfTest(); this.showScreen('selftest-screen'); return; }
+            this.attachLongPress();
+            this.checkResume();
+            if (q.has('examiner') || q.has('config')) this.openConfig();
+        },
+
+        showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0, 0);
+        },
+
+        // ---- Configuração do examinador (oculta atrás de toque longo no título ou ?examiner=1) ----
+        attachLongPress() {
+            const el = document.getElementById('app-title'); let timer = null;
+            const start = () => { timer = setTimeout(() => this.openConfig(), 700); };
+            const cancel = () => { if (timer) clearTimeout(timer); };
+            ['mousedown', 'touchstart'].forEach(ev => el.addEventListener(ev, start, { passive: true }));
+            ['mouseup', 'mouseleave', 'touchend', 'touchmove', 'touchcancel'].forEach(ev => el.addEventListener(ev, cancel, { passive: true }));
+        },
+        openConfig() {
+            document.getElementById('cfg-id').value = this.config.sessionId === 'NA' ? '' : this.config.sessionId;
+            document.getElementById('cfg-seed').value = this.config.seed;
+            document.getElementById('cfg-ncards').value = String(this.config.numCards);
+            document.getElementById('cfg-criterion').value = String(this.config.categoryCriterion);
+            document.getElementById('cfg-ambig').value = this.config.ambiguousProportion;
+            document.getElementById('cfg-research').checked = !!this.config.researchMode;
+            this.showScreen('config-screen');
+        },
+        applyConfigAndStart() {
+            const id = document.getElementById('cfg-id').value.trim().replace(/[,"\n\r]+/g, '_');
+            this.config.sessionId = id || 'NA';
+            this.config.seed = parseInt(document.getElementById('cfg-seed').value, 10) || 12345;
+            this.config.numCards = parseInt(document.getElementById('cfg-ncards').value, 10) || 64;
+            this.config.categoryCriterion = parseInt(document.getElementById('cfg-criterion').value, 10) || 10;
+            let a = parseFloat(document.getElementById('cfg-ambig').value); if (isNaN(a)) a = 0.5;
+            this.config.ambiguousProportion = Math.max(0, Math.min(1, a));
+            this.config.researchMode = document.getElementById('cfg-research').checked;
+            try { localStorage.setItem(LS_CONFIG, JSON.stringify(this.config)); } catch (e) {}
+            this.goInstructions();
+        },
+
+        goInstructions() { this.showScreen('instructions-screen'); },
+        readInstructions() {
+            if (!('speechSynthesis' in window)) return;
+            const txt = document.querySelector('#instructions-screen .panel').innerText;
+            speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(txt); u.lang = 'pt-BR'; u.rate = 0.95; speechSynthesis.speak(u);
+        },
+
+        // ---- Motor de trials ----
+        startTest(resume) {
+            if (!resume) {
+                const deck = buildDeck(this.config);
+                this.state = {
+                    deck, trials: [], ruleState: initRuleState(), trialIndex: 0,
+                    onset: 0, locked: true, startedAtIso: new Date().toISOString(),
+                    config: JSON.parse(JSON.stringify(this.config))
+                };
+            }
+            this.showScreen('test-screen');
+            this.renderStimulus();
+            this.renderTrial();
+        },
+        renderStimulus() {
+            const c = document.getElementById('stimulus-cards'); c.innerHTML = '';
+            KEY_CARDS.forEach((card, i) => c.appendChild(this.createCard(card, true, i, i + 1)));
+        },
+        renderTrial() {
+            const s = this.state, card = s.deck[s.trialIndex];
+            const c = document.getElementById('response-card'); c.innerHTML = '';
+            c.appendChild(this.createCard(card, false, null, null));
+            // onset preciso medido do render ao 1º toque válido.
+            s.onset = performance.now(); s.locked = false;
+            this.updateProgress();
+        },
+        createCard(card, isStimulus, index, keynum) {
+            const el = document.createElement('div');
+            el.className = 'card ' + (isStimulus ? 'stimulus' : 'response');
+            el.setAttribute('role', isStimulus ? 'button' : 'img');
+            el.setAttribute('aria-label', `${card.number} ${card.shape} ${card.color}`);
+            if (isStimulus) {
+                el.tabIndex = 0;
+                el.addEventListener('click', () => this.onChoose(index));
+                el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.onChoose(index); } });
+                if (keynum) { const n = document.createElement('span'); n.className = 'keynum'; n.textContent = keynum; el.appendChild(n); }
+            }
+            const sc = document.createElement('div'); sc.className = 'shape-container';
+            for (let i = 0; i < card.number; i++) { const sh = document.createElement('div'); sh.className = `shape ${card.shape} ${card.color}`; sc.appendChild(sh); }
+            el.appendChild(sc);
+            return el;
+        },
+        onChoose(index) {
+            const s = this.state;
+            if (!s || s.locked) return;             // bloqueia múltiplos toques (debounce por trava)
+            s.locked = true;
+            const rt = Math.round(performance.now() - s.onset);
+            const rule = activeRuleOf(s.ruleState);
+            const card = s.deck[s.trialIndex];
+            const correct = (index === correctKeyIndex(card, rule));
+            s.trials.push({ responseCard: { color: card.color, shape: card.shape, number: card.number },
+                chosenKeyIndex: index, activeRule: rule, correct, rt_ms: rt, timestamp_iso: new Date().toISOString() });
+            advanceRuleState(s.ruleState, correct, s.config);
+            this.showFeedback(correct);
+            this.saveProgress();
+            s.trialIndex++;
+            setTimeout(() => {
+                document.getElementById('feedback').textContent = '';
+                document.getElementById('feedback').className = 'feedback';
+                if (s.trialIndex < s.config.numCards) this.renderTrial(); else this.finish();
+            }, 1100);
+        },
+        showFeedback(correct) {
+            const f = document.getElementById('feedback');
+            f.className = 'feedback ' + (correct ? 'correct' : 'incorrect');
+            f.innerHTML = correct ? '<span class="fb-icon" aria-hidden="true">✓</span> Correto' : '<span class="fb-icon" aria-hidden="true">✗</span> Incorreto';
+        },
+        updateProgress() {
+            const s = this.state, n = s.config.numCards, bar = document.getElementById('progress-bar');
+            bar.style.width = (s.trialIndex / n * 100) + '%';
+            bar.textContent = `${s.trialIndex}/${n}`;
+            bar.setAttribute('aria-valuenow', s.trialIndex); bar.setAttribute('aria-valuemax', n);
+        },
+
+        // ---- Recuperação de sessão (localStorage; nunca enviado à rede) ----
+        saveProgress() { try { localStorage.setItem(LS_SESSION, JSON.stringify(this.state)); } catch (e) {} },
+        checkResume() {
+            let saved = null; try { saved = JSON.parse(localStorage.getItem(LS_SESSION) || 'null'); } catch (e) {}
+            if (saved && saved.trials && saved.trialIndex < saved.config.numCards && saved.trials.length > 0) {
+                document.getElementById('resume-info').textContent =
+                    `ID ${saved.config.sessionId} · trial ${saved.trialIndex}/${saved.config.numCards} · iniciada ${new Date(saved.startedAtIso).toLocaleString('pt-BR')}.`;
+                document.getElementById('resume-box').style.display = 'block';
+            }
+        },
+        resumeSession() {
+            let saved = null; try { saved = JSON.parse(localStorage.getItem(LS_SESSION) || 'null'); } catch (e) {}
+            if (!saved) return;
+            this.state = saved; this.config = JSON.parse(JSON.stringify(saved.config));
+            this.startTest(true);
+        },
+        discardSession() { try { localStorage.removeItem(LS_SESSION); } catch (e) {} document.getElementById('resume-box').style.display = 'none'; },
+
+        // ---- Finalização e resultados ----
+        finish() {
+            const scored = scoreSession(this.state.trials, this.state.config);
+            this.lastScored = { scored, config: this.state.config, startedAtIso: this.state.startedAtIso, finishedAtIso: new Date().toISOString() };
+            try { localStorage.removeItem(LS_SESSION); } catch (e) {}
+            this.renderResults();
+            this.showScreen('results-screen');
+        },
+        statItem(label, value, sub) {
+            return `<div class="stat-item"><div class="stat-label">${label}</div><div class="stat-value">${value}${sub ? ` <small>${sub}</small>` : ''}</div></div>`;
+        },
+        renderResults() {
+            const sm = this.lastScored.scored.summary, research = this.lastScored.config.researchMode;
+            const nn = (v) => (v == null ? '—' : v);
+            const badge = document.getElementById('validity-badge');
+            badge.innerHTML = sm.potentiallyInvalid
+                ? `<span class="badge invalid">⚠️ Sessão potencialmente inválida</span>`
+                : `<span class="badge valid">✓ Sem alertas de qualidade</span>`;
+
+            let h = '';
+            h += `<h3 class="section-title">Acurácia / Conceitualização</h3><div class="stats">`;
+            h += this.statItem('Trials administrados', sm.trialsAdministered);
+            h += this.statItem('Respostas corretas', sm.totalCorrect, `${sm.correctPct}%`);
+            h += this.statItem('Erros totais', sm.totalErrors, `${sm.errorPct}%`);
+            h += this.statItem('Conceptual Level (CLR)', sm.conceptualLevelResponses, `${sm.conceptualLevelPct}%`);
+            h += this.statItem('Categorias completadas', sm.categoriesCompleted);
+            h += this.statItem('Trials p/ 1ª categoria', nn(sm.trialsToCompleteFirstCategory));
+            h += `</div>`;
+
+            h += `<h3 class="section-title">Perseveração / Flexibilidade</h3><div class="stats">`;
+            h += this.statItem('Perseverative Responses', sm.perseverativeResponses, `${sm.perseverativeResponsesPct}%`);
+            h += this.statItem('Perseverative Errors', sm.perseverativeErrors, `${sm.perseverativeErrorsPct}%`);
+            h += this.statItem('Nonperseverative Errors', sm.nonperseverativeErrors, `${sm.nonperseverativeErrorsPct}%`);
+            h += `</div>`;
+
+            h += `<h3 class="section-title">Lapsos / Aprendizado</h3><div class="stats">`;
+            h += this.statItem('Failure to Maintain Set', sm.failureToMaintainSet);
+            h += this.statItem('Learning to Learn', sm.learningToLearn == null ? 'não computável' : sm.learningToLearn, sm.learningToLearn == null ? '<3 categorias' : '%/cat');
+            h += `</div>`;
+
+            h += `<h3 class="section-title">Cronométricas (RT)</h3><div class="stats">`;
+            h += this.statItem('RT mediano', nn(sm.rtMedianMs), 'ms');
+            h += this.statItem('RT mediano (acertos)', nn(sm.rtMedianCorrectMs), 'ms');
+            h += this.statItem('RT mediano (erros)', nn(sm.rtMedianErrorMs), 'ms');
+            h += this.statItem('Custo de shift', nn(sm.shiftCostMs), 'ms');
+            h += this.statItem('Post-error slowing', nn(sm.postErrorSlowingMs), 'ms');
+            h += this.statItem('RT pós-feedback negativo', nn(sm.rtAfterNegativeFeedbackMs), 'ms');
+            h += `</div>`;
+
+            if (research && sm.research) {
+                const d = sm.research.errorDecomposition;
+                h += `<h3 class="section-title">Pesquisa — decomposição de erros (Barceló &amp; Knight, 2002)</h3><div class="stats">`;
+                h += this.statItem('Perseverativos', d.perseverative);
+                h += this.statItem('Eficientes/exploratórios', d.efficient);
+                h += this.statItem('Aleatórios', d.random);
+                h += `</div>`;
+            }
+
+            h += `<h3 class="section-title">Qualidade de dados</h3><div class="stats">`;
+            h += this.statItem('RT implausíveis (<' + this.lastScored.config.rtFloorMs + 'ms)', sm.fastRtTrials);
+            h += this.statItem('Sobreuso de categoria', sm.categoryOveruse ? 'sim' : 'não');
+            h += this.statItem('Uso por carta', sm.categoryUseCounts.join(' · '));
+            h += `</div>`;
+            document.getElementById('results-body').innerHTML = h;
+
+            // Interpretação qualitativa (escores brutos).
+            let msg;
+            if (sm.categoriesCompleted >= 5) msg = '🌟 <strong>Forte flexibilidade cognitiva</strong> (muitas categorias completadas).';
+            else if (sm.perseverativeResponsesPct > 30) msg = '⚠️ <strong>Tendência perseverativa</strong> elevada (% de respostas perseverativas alto) — sugere dificuldade em abandonar a regra reforçada.';
+            else if (sm.categoriesCompleted >= 3) msg = '👍 <strong>Desempenho adequado</strong> de mudança de estratégia.';
+            else msg = '📊 Desempenho variável. Interpretar com história clínica e demais testes.';
+            if (sm.potentiallyInvalid) msg = '⚠️ <strong>Atenção:</strong> alertas de qualidade de dados — interpretar com cautela. ' + msg;
+            document.getElementById('interpretation').innerHTML = msg;
+        },
+
+        // ---- Exportações ----
+        download(filename, text, mime) {
+            const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob), a = document.createElement('a');
+            a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+            document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 1000);
+        },
+        TRIAL_COLUMNS: ['session_id', 'seed', 'trial', 'rule_active', 'resp_color', 'resp_shape', 'resp_number',
+            'ambiguous', 'matches_color', 'matches_shape', 'matches_number', 'selected_card', 'chosen_dimension',
+            'correct', 'perseverated_to', 'perseverative_response', 'perseverative_error', 'error_type',
+            'run_correct', 'rt_ms', 'feedback_prev', 'timestamp_iso'],
+        buildTrialCSV() {
+            const { scored, config } = this.lastScored, t = scored.trials;
+            const rows = [this.TRIAL_COLUMNS.join(',')];
+            t.forEach((tr, i) => {
+                const m = (d) => tr.responseCard[d] === KEY_CARDS[tr.chosenKeyIndex][d] ? 1 : 0;
+                rows.push([
+                    config.sessionId, config.seed, i + 1, tr.activeRule,
+                    tr.responseCard.color, tr.responseCard.shape, tr.responseCard.number,
+                    tr.ambiguous ? 1 : 0, m('color'), m('shape'), m('number'),
+                    tr.chosenKeyIndex + 1, (tr.chosenDims.length ? tr.chosenDims.join('+') : 'none'),
+                    tr.correct ? 1 : 0, (tr.ptp || ''), tr.perseverativeResponse ? 1 : 0, tr.perseverativeError ? 1 : 0,
+                    tr.errorType, tr.runCorrect, tr.rt_ms, (i === 0 ? '' : (t[i - 1].correct ? 'correct' : 'incorrect')),
+                    tr.timestamp_iso
+                ].join(','));
+            });
+            return rows.join('\n');
+        },
+        exportTrialCSV() {
+            const c = this.lastScored.config;
+            this.download(`wcst64_${c.sessionId}_seed${c.seed}_trials.csv`, this.buildTrialCSV(), 'text/csv;charset=utf-8');
+        },
+        SUMMARY_COLUMNS: ['session_id', 'seed', 'num_cards', 'category_criterion', 'ambiguous_proportion', 'research_mode',
+            'trials_administered', 'total_correct', 'correct_pct', 'total_errors', 'error_pct',
+            'conceptual_level_responses', 'conceptual_level_pct', 'categories_completed', 'trials_to_first_category',
+            'perseverative_responses', 'perseverative_responses_pct', 'perseverative_errors', 'perseverative_errors_pct',
+            'nonperseverative_errors', 'nonperseverative_errors_pct', 'failure_to_maintain_set', 'learning_to_learn',
+            'rt_median_ms', 'rt_median_correct_ms', 'rt_median_error_ms', 'shift_cost_ms', 'rt_mean_postshift_ms',
+            'rt_mean_steady_ms', 'post_error_slowing_ms', 'rt_after_negfeedback_ms',
+            'cat_use_1', 'cat_use_2', 'cat_use_3', 'cat_use_4', 'fast_rt_trials', 'category_overuse', 'potentially_invalid',
+            'err_perseverative', 'err_efficient', 'err_random', 'started_iso', 'finished_iso'],
+        summaryRow() {
+            const { scored, config, startedAtIso, finishedAtIso } = this.lastScored, s = scored.summary;
+            const blank = (v) => (v == null ? '' : v), r = s.research ? s.research.errorDecomposition : null;
+            return [config.sessionId, config.seed, config.numCards, config.categoryCriterion, config.ambiguousProportion, config.researchMode ? 1 : 0,
+                s.trialsAdministered, s.totalCorrect, s.correctPct, s.totalErrors, s.errorPct,
+                s.conceptualLevelResponses, s.conceptualLevelPct, s.categoriesCompleted, blank(s.trialsToCompleteFirstCategory),
+                s.perseverativeResponses, s.perseverativeResponsesPct, s.perseverativeErrors, s.perseverativeErrorsPct,
+                s.nonperseverativeErrors, s.nonperseverativeErrorsPct, s.failureToMaintainSet, blank(s.learningToLearn),
+                blank(s.rtMedianMs), blank(s.rtMedianCorrectMs), blank(s.rtMedianErrorMs), blank(s.shiftCostMs), blank(s.rtMeanPostShiftMs),
+                blank(s.rtMeanSteadyMs), blank(s.postErrorSlowingMs), blank(s.rtAfterNegativeFeedbackMs),
+                s.categoryUseCounts[0], s.categoryUseCounts[1], s.categoryUseCounts[2], s.categoryUseCounts[3],
+                s.fastRtTrials, s.categoryOveruse ? 1 : 0, s.potentiallyInvalid ? 1 : 0,
+                r ? r.perseverative : '', r ? r.efficient : '', r ? r.random : '', startedAtIso, finishedAtIso];
+        },
+        buildSummaryCSV() { return this.SUMMARY_COLUMNS.join(',') + '\n' + this.summaryRow().join(','); },
+        exportSummaryCSV() {
+            const c = this.lastScored.config;
+            this.download(`wcst64_${c.sessionId}_seed${c.seed}_summary.csv`, this.buildSummaryCSV(), 'text/csv;charset=utf-8');
+        },
+        buildJSON() {
+            const { scored, config, startedAtIso, finishedAtIso } = this.lastScored;
+            return JSON.stringify({
+                testInfo: { name: 'WCST-64 (inspired)', version: APP_VERSION, paradigm: 'Heaton 1993 + Berry-Miles 2024 scoring', startedAtIso, finishedAtIso },
+                config: { sessionId: config.sessionId, seed: config.seed, numCards: config.numCards, categoryCriterion: config.categoryCriterion, ambiguousProportion: config.ambiguousProportion, researchMode: config.researchMode, shiftWindow: config.shiftWindow, rtFloorMs: config.rtFloorMs },
+                summary: scored.summary, trials: scored.trials
+            }, null, 2);
+        },
+        exportJSON() {
+            const c = this.lastScored.config;
+            this.download(`wcst64_${c.sessionId}_seed${c.seed}.json`, this.buildJSON(), 'application/json');
+        },
+        buildCodebookCSV() {
+            const cb = [['variable', 'level', 'description', 'values_or_unit']];
+            const trialDocs = {
+                session_id: 'ID do participante/sessão', seed: 'Semente do PRNG (reprodutibilidade)', trial: 'Índice do trial (1..N)',
+                rule_active: 'Regra correta vigente no trial', resp_color: 'Cor da carta-resposta', resp_shape: 'Forma da carta-resposta',
+                resp_number: 'Número da carta-resposta', ambiguous: '1=ambígua (casa com a estímulo correta em >1 dim)',
+                matches_color: '1=casa com a estímulo ESCOLHIDA em cor', matches_shape: '1=casa com a escolhida em forma',
+                matches_number: '1=casa com a escolhida em número', selected_card: 'Carta-estímulo escolhida (1..4)',
+                chosen_dimension: 'Dimensão(ões) casadas com a escolhida (color/shape/number/none/+)', correct: '1=correto',
+                perseverated_to: 'Princípio perseverado vigente (ptp)', perseverative_response: '1=PR (casa com o ptp; sandwich p/ ambíguas)',
+                perseverative_error: '1=PE (PR incorreta)', error_type: 'none/perseverative/nonperseverative(_efficient/_random)',
+                run_correct: 'Acertos consecutivos após o trial', rt_ms: 'Tempo de resposta (ms; onset→toque)',
+                feedback_prev: 'Feedback do trial anterior (correct/incorrect)', timestamp_iso: 'Carimbo ISO 8601'
+            };
+            this.TRIAL_COLUMNS.forEach(c => cb.push([c, 'trial', trialDocs[c] || '', c === 'rt_ms' ? 'ms' : (['ambiguous','matches_color','matches_shape','matches_number','correct','perseverative_response','perseverative_error'].includes(c) ? '0/1' : '')]));
+            const sumDocs = {
+                trials_administered: 'Nº de trials', total_correct: 'Respostas corretas', correct_pct: '% corretas',
+                total_errors: 'Erros totais', error_pct: '% erros', conceptual_level_responses: 'CLR (séries ≥3 corretas)',
+                conceptual_level_pct: '% CLR', categories_completed: 'Categorias completadas (séries de criterion)',
+                trials_to_first_category: 'Trials até a 1ª categoria (vazio=não atingida)',
+                perseverative_responses: 'PR (Heaton)', perseverative_responses_pct: '% PR', perseverative_errors: 'PE (Heaton)',
+                perseverative_errors_pct: '% PE', nonperseverative_errors: 'NPE = erros − PE', nonperseverative_errors_pct: '% NPE',
+                failure_to_maintain_set: 'FMS (≥5 corretas seguidas de erro antes da categoria)',
+                learning_to_learn: 'Variação média da taxa de erros entre categorias (vazio=<3 cat)',
+                rt_median_ms: 'RT mediano', rt_median_correct_ms: 'RT mediano acertos', rt_median_error_ms: 'RT mediano erros',
+                shift_cost_ms: 'RT médio pós-shift − estável', rt_mean_postshift_ms: 'RT médio nos N pós-shift',
+                rt_mean_steady_ms: 'RT médio estável', post_error_slowing_ms: 'RT pós-erro − RT pós-acerto',
+                rt_after_negfeedback_ms: 'RT médio após feedback negativo', cat_use_1: 'Vezes que a carta 1 foi escolhida',
+                cat_use_2: 'Carta 2', cat_use_3: 'Carta 3', cat_use_4: 'Carta 4', fast_rt_trials: 'Nº de RT implausíveis',
+                category_overuse: 'Sobreuso de uma carta >média±3DP', potentially_invalid: 'Sessão potencialmente inválida',
+                err_perseverative: 'Erros perseverativos (pesquisa)', err_efficient: 'Erros eficientes (pesquisa)',
+                err_random: 'Erros aleatórios (pesquisa)', started_iso: 'Início ISO', finished_iso: 'Fim ISO',
+                num_cards: 'Nº de cartas configurado', category_criterion: 'Critério de categoria', ambiguous_proportion: 'Proporção-alvo de ambíguas', research_mode: 'Modo pesquisa (0/1)'
+            };
+            this.SUMMARY_COLUMNS.forEach(c => cb.push([c, 'summary', sumDocs[c] || '', '']));
+            return cb.map(r => r.map(x => /[",]/.test(String(x)) ? `"${String(x).replace(/"/g, '""')}"` : x).join(',')).join('\n');
+        },
+        exportCodebook() { this.download('wcst64_codebook.csv', this.buildCodebookCSV(), 'text/csv;charset=utf-8'); },
+        buildPrintReport() {
+            const { scored, config, finishedAtIso } = this.lastScored, s = scored.summary;
+            const row = (k, v) => `<tr><td>${k}</td><td>${v == null ? '—' : v}</td></tr>`;
+            document.getElementById('print-report').innerHTML = `
+                <h1>WCST-64 (inspirado) — Laudo de resultados</h1>
+                <p><strong>ID:</strong> ${config.sessionId} &nbsp; <strong>Seed:</strong> ${config.seed} &nbsp; <strong>Data:</strong> ${new Date(finishedAtIso).toLocaleString('pt-BR')}</p>
+                <table>
+                    ${row('Trials administrados', s.trialsAdministered)}
+                    ${row('Respostas corretas', `${s.totalCorrect} (${s.correctPct}%)`)}
+                    ${row('Erros totais', `${s.totalErrors} (${s.errorPct}%)`)}
+                    ${row('Conceptual Level Responses', `${s.conceptualLevelResponses} (${s.conceptualLevelPct}%)`)}
+                    ${row('Categorias completadas', s.categoriesCompleted)}
+                    ${row('Trials para 1ª categoria', s.trialsToCompleteFirstCategory)}
+                    ${row('Perseverative Responses', `${s.perseverativeResponses} (${s.perseverativeResponsesPct}%)`)}
+                    ${row('Perseverative Errors', `${s.perseverativeErrors} (${s.perseverativeErrorsPct}%)`)}
+                    ${row('Nonperseverative Errors', `${s.nonperseverativeErrors} (${s.nonperseverativeErrorsPct}%)`)}
+                    ${row('Failure to Maintain Set', s.failureToMaintainSet)}
+                    ${row('Learning to Learn', s.learningToLearn == null ? 'não computável' : s.learningToLearn)}
+                    ${row('RT mediano (ms)', s.rtMedianMs)}
+                    ${row('Custo de shift (ms)', s.shiftCostMs)}
+                    ${row('Post-error slowing (ms)', s.postErrorSlowingMs)}
+                    ${row('Validade', s.potentiallyInvalid ? '⚠️ potencialmente inválida' : 'sem alertas')}
+                </table>
+                <p>${document.getElementById('interpretation').innerHTML}</p>
+                <div class="disclaimer"><strong>Aviso:</strong> instrumento inspirado no WCST, para pesquisa/educação.
+                Escores <strong>brutos</strong>; conversão para T-scores normativos exige o instrumento licenciado da PAR.
+                <strong>Não é diagnóstico</strong>; interpretação por profissional treinado.</div>`;
+        },
+        printReport() { this.buildPrintReport(); window.print(); },
+
+        // ---- Auto-testes (aba oculta) ----
+        renderSelfTest() {
+            const res = runUnitTests(), fails = res.filter(r => !r.pass).length;
+            let h = `<p><strong>${res.length - fails}/${res.length}</strong> testes passaram.</p><ul style="list-style:none;margin-left:0;">`;
+            res.forEach(r => h += `<li style="padding:6px 0;border-bottom:1px solid #eceef4;">${r.pass ? '✅' : '❌'} ${r.name}${r.pass ? '' : ` <span class="small">— ${r.detail}</span>`}</li>`);
+            document.getElementById('selftest-body').innerHTML = h + '</ul>';
+        },
+
+        newTest() { try { localStorage.removeItem(LS_SESSION); } catch (e) {} location.href = location.pathname; }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => App.init());
+</script>
 </body>
 </html>
